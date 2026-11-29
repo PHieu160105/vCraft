@@ -147,7 +147,7 @@ export function AuthCallback(){
       if(!active)return;
       if(data?.user){
         notify('Đăng nhập bằng Google thành công');
-        navigate('/workspace',{replace:true});
+        navigate('/',{replace:true});
       }else{
         navigate('/dang-nhap?oauthError=oauth_failed',{replace:true});
       }
@@ -161,11 +161,11 @@ export function Login({initialRegister=false}){
   const isReg=initialRegister||location.pathname==='/dang-ky'||searchParams.get('mode')==='register';
   const oauthErrKey=searchParams.get('oauthError');
   const [register,setRegister]=useState(isReg),[error,setError]=useState(oauthErrKey?(OAUTH_ERRORS[oauthErrKey]||OAUTH_ERRORS.oauth_failed):''),[busy,setBusy]=useState(false),[googleReady,setGoogleReady]=useState(true);
-  useEffect(()=>{if(user)navigate('/workspace',{replace:true});},[user]);
+  useEffect(()=>{if(user)navigate('/',{replace:true});},[user]);
   useEffect(()=>{setRegister(initialRegister||location.pathname==='/dang-ky'||searchParams.get('mode')==='register');},[location.pathname,searchParams,initialRegister]);
   useEffect(()=>{if(oauthErrKey)setError(OAUTH_ERRORS[oauthErrKey]||OAUTH_ERRORS.oauth_failed);},[oauthErrKey]);
   useEffect(()=>{api('/auth/providers').then(p=>setGoogleReady(Boolean(p?.google))).catch(()=>setGoogleReady(false));},[]);
-  async function submit(e){e.preventDefault();const data=Object.fromEntries(new FormData(e.target));setBusy(true);setError('');try{login(await api('/auth/'+(register?'register':'login'),{method:'POST',body:data}));navigate('/workspace');}catch(e){setError(e.message);}finally{setBusy(false);}}
+  async function submit(e){e.preventDefault();const data=Object.fromEntries(new FormData(e.target));setBusy(true);setError('');try{login(await api('/auth/'+(register?'register':'login'),{method:'POST',body:data}));navigate('/',{replace:true});}catch(e){setError(e.message);}finally{setBusy(false);}}
   function handleGoogleLogin(){
     if(!googleReady){setError('Tính năng đăng nhập Google chưa được cấu hình (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET trong .env).');return;}
     window.location.href='/api/v1/auth/google';
