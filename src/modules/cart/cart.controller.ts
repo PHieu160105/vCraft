@@ -10,13 +10,16 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { Roles } from "../../common/decorators/roles.decorator";
+import { RolesGuard } from "../../common/guards/roles.guard";
 import { AuthGuard } from "../auth/guards/auth.guard";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { CartService } from "./cart.service";
 
 @ApiTags("cart")
 @ApiBearerAuth()
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, RolesGuard)
+@Roles("buyer")
 @Controller("cart")
 export class CartController {
   constructor(private readonly service: CartService) {}

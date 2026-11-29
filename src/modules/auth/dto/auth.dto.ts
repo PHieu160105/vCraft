@@ -40,3 +40,10 @@ export const changePasswordSchema = z
   })
   .strict();
 export type ChangePasswordDto = z.output<typeof changePasswordSchema>;
+
+export const setPasswordSchema = z
+  .object({
+    newPassword: z.string().min(10).max(72),
+  })
+  .strict();
+export type SetPasswordDto = z.output<typeof setPasswordSchema>;

@@ -10,6 +10,8 @@ import {
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { Roles } from "../../common/decorators/roles.decorator";
+import { RolesGuard } from "../../common/guards/roles.guard";
 import { AuthGuard } from "../auth/guards/auth.guard";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { NewsService } from "./news.service";
@@ -22,7 +24,8 @@ export class NewsController {
     return this.service.list();
   }
   @Get("manage")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("admin")
   all(
     @CurrentUser()
     actor: Actor,
@@ -30,7 +33,8 @@ export class NewsController {
     return this.service.all(actor);
   }
   @Post()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("admin")
   create(
     @CurrentUser()
     actor: Actor,
@@ -40,7 +44,8 @@ export class NewsController {
     return this.service.create(actor, body);
   }
   @Patch(":id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("admin")
   edit(
     @CurrentUser()
     actor: Actor,
@@ -52,7 +57,8 @@ export class NewsController {
     return this.service.edit(actor, key, body);
   }
   @Delete(":id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("admin")
   remove(
     @CurrentUser()
     actor: Actor,

@@ -11,6 +11,8 @@ import {
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { Roles } from "../../common/decorators/roles.decorator";
+import { RolesGuard } from "../../common/guards/roles.guard";
 import { AuthGuard } from "../auth/guards/auth.guard";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { CatalogService } from "./catalog.service";
@@ -50,7 +52,8 @@ export class CatalogController {
   }
 
   @Get("studio")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   studio(
     @CurrentUser()
     actor: Actor,
@@ -59,7 +62,8 @@ export class CatalogController {
   }
 
   @Patch("studio")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   updateStudio(
     @CurrentUser()
     actor: Actor,
@@ -70,7 +74,8 @@ export class CatalogController {
   }
 
   @Get("studio/products")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   ownProducts(
     @CurrentUser()
     actor: Actor,
@@ -79,7 +84,8 @@ export class CatalogController {
   }
 
   @Post("studio/products")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   createProduct(
     @CurrentUser()
     actor: Actor,
@@ -90,7 +96,8 @@ export class CatalogController {
   }
 
   @Patch("studio/products/:id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   editProduct(
     @CurrentUser()
     actor: Actor,
@@ -103,7 +110,8 @@ export class CatalogController {
   }
 
   @Get("studio/workshop-products")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   ownWorkshopProducts(
     @CurrentUser()
     actor: Actor,
@@ -112,7 +120,8 @@ export class CatalogController {
   }
 
   @Post("studio/workshop-products")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   createWorkshopProduct(
     @CurrentUser()
     actor: Actor,
@@ -123,7 +132,8 @@ export class CatalogController {
   }
 
   @Patch("studio/workshop-products/:id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   editWorkshopProduct(
     @CurrentUser()
     actor: Actor,
@@ -136,7 +146,8 @@ export class CatalogController {
   }
 
   @Delete("studio/workshop-products/:id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   deleteWorkshopProduct(
     @CurrentUser()
     actor: Actor,

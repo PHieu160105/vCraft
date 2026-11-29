@@ -5,4 +5,5 @@ export interface Actor {
   email: string;
   phone?: string;
   address?: string;
+  sessionId?: string;
 }

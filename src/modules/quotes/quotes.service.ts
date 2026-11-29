@@ -816,16 +816,71 @@ export class QuotesService {
   }
 
   private async visibleJournals(value: any, actor: Actor) {
-    const studio = actor.role === "artisan"
-      ? await this.workshopsModel.findOne({ ownerId: actor.id }).select("_id").lean() : null;
+    const studio =
+      actor.role === "artisan"
+        ? await this.workshopsModel
+            .findOne({ ownerId: actor.id })
+            .select("_id")
+            .lean()
+        : null;
     const studioId = studio ? String(studio._id) : null;
-    const clean = (quote: any) => {
-      const record = typeof quote.toObject === "function" ? quote.toObject() : quote;
-      return { ...record, allocations: (record.allocations || []).map((allocation: any) => {
-        const { journalDraft, ...rest } = allocation;
-        return studioId && allocation.workshopId === studioId ? allocation : rest;
-      }) };
+
+    const sanitizeQuoteForActor = (quote: any) => {
+      const record =
+        typeof quote.toObject === "function" ? quote.toObject() : quote;
+
+      const isClosedStage = ["accepted", "in_production", "delivered"].includes(
+        record.status,
+      );
+      const isWinningWorkshop = Boolean(
+        studioId &&
+          (record.acceptedWorkshopId === studioId ||
+            (record.allocations || []).some(
+              (a: any) => a.workshopId === studioId,
+            )),
+      );
+      const isAssignedToOtherWorkshop =
+        actor.role === "artisan" && isClosedStage && !isWinningWorkshop;
+
+      if (isAssignedToOtherWorkshop) {
+        // Data-level authorization: losing workshops NEVER see post-acceptance
+        // production history, buyer personal info, email, or winning workshop
+        // batch/pricing/progress details.
+        const safeHistory = (record.history || []).filter(
+          (h: any) =>
+            ["draft", "sent", "bidding", "accepted"].includes(h.status) &&
+            ![
+              "production_started",
+              "batch_completed",
+              "log_only",
+              "order_delivered",
+            ].includes(h.eventType),
+        );
+        const safeAllocations = (record.allocations || []).map((a: any) => ({
+          workshopId: a.workshopId,
+        }));
+        const { customerInfo: _ci, buyerEmail: _be, ...restRecord } = record;
+        return {
+          ...restRecord,
+          status: "accepted",
+          history: safeHistory,
+          allocations: safeAllocations,
+        };
+      }
+
+      return {
+        ...record,
+        allocations: (record.allocations || []).map((allocation: any) => {
+          const { journalDraft, ...rest } = allocation;
+          return studioId && allocation.workshopId === studioId
+            ? allocation
+            : rest;
+        }),
+      };
     };
-    return Array.isArray(value) ? value.map(clean) : clean(value);
+
+    return Array.isArray(value)
+      ? value.map(sanitizeQuoteForActor)
+      : sanitizeQuoteForActor(value);
   }
 }

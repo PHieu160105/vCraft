@@ -31,12 +31,17 @@ import {
   AccountSchema,
 } from "../modules/users/schemas/users.schema";
 import {
+  RefreshSessionModelName,
+  RefreshSessionSchema,
+} from "../modules/auth/schemas/refresh-session.schema";
+import {
   CartModelName,
   CartSchema,
 } from "../modules/cart/schemas/cart.schema";
 import { NotificationReadModelName, NotificationReadSchema } from "../modules/notifications/schemas/notification-read.schema";
 export const databaseModels = [
   { name: AccountModelName, schema: AccountSchema },
+  { name: RefreshSessionModelName, schema: RefreshSessionSchema },
   { name: StudioModelName, schema: StudioSchema },
   { name: ArtworkModelName, schema: ArtworkSchema },
   { name: WorkshopProductModelName, schema: WorkshopProductSchema },

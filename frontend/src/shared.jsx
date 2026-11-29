@@ -7,10 +7,57 @@ export const CATEGORIES=['Chúc tụng','Sinh hoạt','Lịch sử & dân gian',
 export const STATUS={draft:'Bản nháp',sent:'Đã gửi tới xưởng',bidding:'Đang nhận chào giá',accepted:'Đã chấp nhận',in_production:'Đang sản xuất',delivered:'Đã giao hàng',ready:'Sẵn sàng giao'};
 export const money=v=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(v||0);
 export const date=v=>v?new Date(v).toLocaleDateString('vi-VN'):'';
-export async function api(url,options={}){const token=sessionStorage.getItem('vcraft-token');const headers={...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{}),...options.headers};const res=await fetch('/api/v1'+url,{...options,headers,body:options.body&&!(options.body instanceof FormData)?JSON.stringify(options.body):options.body});let data;try{data=await res.json();}catch{data={message:'Không thể đọc phản hồi từ máy chủ'};}if(!res.ok)throw new Error(Array.isArray(data.message)?data.message.join(', '):data.message||'Không thể thực hiện thao tác');if(options.method&&!['GET','HEAD'].includes(options.method.toUpperCase())&&/^\/(quotes|news|studio\/batches)(\/|$)/.test(url))window.dispatchEvent(new CustomEvent('vcraft:updated'));return data;}
+let accessToken=null;
+let refreshInFlight=null;
+const authExpiredListeners=new Set();
+export function setAccessToken(t){accessToken=t||null;}
+export function getAccessToken(){return accessToken;}
+export function onAuthExpired(cb){authExpiredListeners.add(cb);return ()=>authExpiredListeners.delete(cb);}
+export async function silentRefresh(){
+  if(!refreshInFlight){
+    refreshInFlight=fetch('/api/v1/auth/refresh',{method:'POST',credentials:'include'})
+      .then(async res=>{
+        if(!res.ok){accessToken=null;return null;}
+        const data=await res.json().catch(()=>null);
+        accessToken=data?.token||null;
+        return data;
+      })
+      .catch(()=>{accessToken=null;return null;})
+      .finally(()=>{refreshInFlight=null;});
+  }
+  return refreshInFlight;
+}
+export async function api(url,options={}){
+  const headers={...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(accessToken?{Authorization:'Bearer '+accessToken}:{}),...options.headers};
+  const res=await fetch('/api/v1'+url,{...options,credentials:'include',headers,body:options.body&&!(options.body instanceof FormData)?JSON.stringify(options.body):options.body});
+  if(res.status===401&&!options._retried&&!/^\/auth\/(login|register|refresh|logout)/.test(url)){
+    const refreshed=await silentRefresh();
+    if(refreshed?.token){
+      return api(url,{...options,_retried:true});
+    }
+    authExpiredListeners.forEach(cb=>cb());
+  }
+  let data;try{data=await res.json();}catch{data={message:'Không thể đọc phản hồi từ máy chủ'};}
+  if(!res.ok)throw new Error(Array.isArray(data.message)?data.message.join(', '):data.message||'Không thể thực hiện thao tác');
+  if(options.method&&!['GET','HEAD'].includes(options.method.toUpperCase())&&/^\/(quotes|news|studio\/batches)(\/|$)/.test(url))window.dispatchEvent(new CustomEvent('vcraft:updated'));
+  return data;
+}
 const AppContext=createContext(null);
 export function useApp(){return useContext(AppContext);}
-export function AppProvider({children}){const [user,setUser]=useState(null),[loading,setLoading]=useState(true),[toast,setToast]=useState('');useEffect(()=>{if(!sessionStorage.getItem('vcraft-token')){setLoading(false);return;}api('/auth/me').then(setUser).catch(()=>sessionStorage.removeItem('vcraft-token')).finally(()=>setLoading(false));},[]);useEffect(()=>{if(toast){const timer=setTimeout(()=>setToast(''),2500);return()=>clearTimeout(timer);}},[toast]);const login=data=>{sessionStorage.setItem('vcraft-token',data.token);setUser(data.user);};const logout=()=>{sessionStorage.removeItem('vcraft-token');setUser(null);};return <AppContext.Provider value={{user,setUser,loading,login,logout,notify:setToast,refreshUser:()=>api('/auth/me').then(setUser)}}>{children}{toast&&<div role="status" className="toast">{toast}<button aria-label="Đóng thông báo" onClick={()=>setToast('')}><X size={16}/></button></div>}</AppContext.Provider>;}
+export function AppProvider({children}){
+  const [user,setUser]=useState(null),[loading,setLoading]=useState(true),[toast,setToast]=useState('');
+  useEffect(()=>{
+    try{sessionStorage.removeItem('vcraft-token');}catch{}
+    silentRefresh().then(data=>{if(data?.user)setUser(data.user);}).finally(()=>setLoading(false));
+    return onAuthExpired(()=>setUser(null));
+  },[]);
+  useEffect(()=>{if(toast){const timer=setTimeout(()=>setToast(''),2500);return()=>clearTimeout(timer);}},[toast]);
+  const login=data=>{setAccessToken(data.token);setUser(data.user);};
+  const logout=async()=>{try{await fetch('/api/v1/auth/logout',{method:'POST',credentials:'include'});}catch{}finally{setAccessToken(null);setUser(null);}};
+  const logoutAll=async()=>{try{await api('/auth/logout-all',{method:'POST'});}catch{}finally{setAccessToken(null);setUser(null);}};
+  const refreshSession=async()=>{const data=await silentRefresh();if(data?.user)setUser(data.user);return data;};
+  return <AppContext.Provider value={{user,setUser,loading,login,logout,logoutAll,refreshSession,notify:setToast,refreshUser:()=>api('/auth/me').then(setUser)}}>{children}{toast&&<div role="status" className="toast">{toast}<button aria-label="Đóng thông báo" onClick={()=>setToast('')}><X size={16}/></button></div>}</AppContext.Provider>;
+}
 const CartContext=createContext(null);
 export function useCart(){return useContext(CartContext);}
 export function CartProvider({children}){

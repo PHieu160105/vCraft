@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
+import { RolesGuard } from "../../common/guards/roles.guard";
 import { DatabaseModule } from "../../database/database.module";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
@@ -13,7 +14,7 @@ import { AuthGuard } from "./guards/auth.guard";
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>("JWT_SECRET"),
         signOptions: {
-          expiresIn: "8h",
+          expiresIn: "15m",
           issuer: "vcraft",
           audience: "vcraft-web",
         },
@@ -22,7 +23,7 @@ import { AuthGuard } from "./guards/auth.guard";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard],
-  exports: [AuthGuard, JwtModule, DatabaseModule],
+  providers: [AuthService, AuthGuard, RolesGuard],
+  exports: [AuthGuard, RolesGuard, JwtModule, DatabaseModule],
 })
 export class AuthModule {}

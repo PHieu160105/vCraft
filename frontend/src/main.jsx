@@ -28,6 +28,7 @@ import {
   Trace,
   News,
   Login,
+  AuthCallback,
   NotFound,
   BatchOrder,
 } from './public';
@@ -275,6 +276,7 @@ function Layout() {
           <Route path="/tin-tuc" element={<News />} />
           <Route path="/dang-nhap" element={<Login />} />
           <Route path="/dang-ky" element={<Login initialRegister={true} />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/workspace" element={<Dashboard />} />
           <Route path="/batch-order" element={<BatchOrder />} />
           <Route path="/quotes/:id" element={<QuoteDetail />} />

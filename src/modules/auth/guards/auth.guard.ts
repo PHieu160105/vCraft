@@ -20,6 +20,8 @@ export class AuthGuard implements CanActivate {
       const header = req.headers.authorization;
       if (!header?.startsWith("Bearer ")) throw new Error();
       const payload = await this.jwt.verifyAsync(header.slice(7));
+      // Prevent JWT type confusion (e.g. OAuth state cookie used as Bearer token)
+      if (payload.purpose || !payload.sub) throw new Error();
       const user = await this.users
         .findOne({ _id: payload.sub, active: true })
         .lean();
@@ -31,6 +33,7 @@ export class AuthGuard implements CanActivate {
         role: user.role,
         phone: user.phone || "",
         address: user.address || "",
+        ...(payload.sid ? { sessionId: String(payload.sid) } : {}),
       };
       return true;
     } catch {

@@ -1675,7 +1675,123 @@ function ArtisansAdmin(){const state=useLoad('/admin/workshops'),users=useLoad('
 function NewsEditor(){const state=useLoad('/news/manage'),[edit,setEdit]=useState(null),[error,setError]=useState(''),{notify}=useApp();async function remove(n){if(!window.confirm('Xóa tin “'+n.title+'”?'))return;try{await api('/news/'+n._id,{method:'DELETE'});state.reload();notify('Đã xóa tin');}catch(e){setError(e.message);}}return <><PageTitle eyebrow="NHỊP SỐNG CỘNG ĐỒNG" title="Quản lý tin tức" action={<button className="btn" onClick={()=>setEdit({category:'Thông báo',pictures:[],published:false})}><Plus size={17}/> Viết tin</button>}/><LoadState {...state}/>{error&&<p className="error">{error}</p>}{state.data?.length===0&&<Empty title="Chưa có tin tức"/>}{state.data?.map(n=><article className="panel" key={n._id}><span className="eyebrow">{n.category} · {n.published?'Công khai':'Bản nháp'}</span><h3>{n.title}</h3><p>{n.body.slice(0,180)}…</p><div className="button-row"><button className="btn outline small" onClick={()=>setEdit({...n,pictures:n.image?[n.image]:[]})}><Edit3 size={15}/> Chỉnh sửa</button><button className="text-link danger" onClick={()=>remove(n)}><Trash2 size={15}/> Xóa tin</button></div></article>)}{edit&&<FormDialog title={edit._id?'Chỉnh sửa tin':'Viết tin cộng đồng'} fields={newsFields} initial={pick(edit,newsFields)} onClose={()=>setEdit(null)} onSubmit={async values=>{const {pictures,...body}=values;body.image=pictures[0]||'';await api('/news'+(edit._id?'/'+edit._id:''),{method:edit._id?'PATCH':'POST',body});state.reload();notify('Đã lưu tin tức');}}/>}</>;}
 function UsersAdmin(){const state=useLoad('/admin/users'),[search,setSearch]=useState(''),[roleFilter,setRoleFilter]=useState(''),[statusFilter,setStatusFilter]=useState(''),[busyId,setBusyId]=useState(''),{user:currentAdmin,notify}=useApp();const allUsers=state.data||[];const buyersCount=allUsers.filter(u=>u.role==='buyer').length,artisansCount=allUsers.filter(u=>u.role==='artisan').length,adminsCount=allUsers.filter(u=>u.role==='admin').length;const filteredUsers=allUsers.filter(u=>{if(roleFilter&&u.role!==roleFilter)return false;if(statusFilter==='active'&&!u.active)return false;if(statusFilter==='inactive'&&u.active)return false;if(search){const q=search.toLowerCase();return u.name?.toLowerCase().includes(q)||u.email?.toLowerCase().includes(q)||u.phone?.toLowerCase().includes(q);}return true;});async function toggleStatus(targetUser){if(targetUser._id===currentAdmin?.id){alert('Không thể tự khóa tài khoản của chính mình!');return;}const act=targetUser.active?'khóa':'mở khóa';if(!window.confirm(`Bạn có chắc muốn ${act} tài khoản “${targetUser.name||targetUser.email}”?`))return;setBusyId(targetUser._id);try{await api('/admin/users/'+targetUser._id,{method:'PATCH',body:{active:!targetUser.active}});state.reload();notify(`Đã ${act} tài khoản thành công`);}catch(err){notify(err.message);}finally{setBusyId('');}}return <><PageTitle eyebrow="BAN QUẢN LÝ LÀNG NGHỀ" title="Quản lý tài khoản người dùng">Theo dõi toàn bộ tài khoản khách hàng, nghệ nhân và ban quản lý trên nền tảng vCraft Đông Hồ.</PageTitle><div className="stats-grid"><div><span>Tổng người dùng</span><strong>{allUsers.length}</strong></div><div><span>Khách hàng</span><strong>{buyersCount}</strong></div><div><span>Nghệ nhân</span><strong>{artisansCount}</strong></div><div><span>Ban quản lý</span><strong>{adminsCount}</strong></div></div><div className="table-toolbar"><div className="search-box"><Search size={16}/><input type="search" placeholder="Tìm theo tên, email, số điện thoại…" value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" onClick={()=>setSearch('')}>Xóa</button>}</div><div className="filter-selects"><select value={roleFilter} onChange={e=>setRoleFilter(e.target.value)} aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option><option value="buyer">Khách hàng</option><option value="artisan">Nghệ nhân</option><option value="admin">Ban quản lý</option></select><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Đang hoạt động</option><option value="inactive">Đã bị khóa</option></select><button className="text-link" onClick={state.reload}><RefreshCw size={15}/> Làm mới</button></div></div><LoadState {...state}/>{state.data&&filteredUsers.length===0&&<Empty title="Không tìm thấy tài khoản phù hợp"><p>Thử đổi từ khóa tìm kiếm hoặc bỏ bộ lọc vai trò/trạng thái.</p></Empty>}{state.data&&filteredUsers.length>0&&<div className="users-table-shell"><table className="users-table"><thead><tr><th>Thành viên</th><th>Liên hệ</th><th>Vai trò</th><th>Ngày tham gia</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{filteredUsers.map(u=>{const isMe=u._id===currentAdmin?.id;return <tr key={u._id} className={!u.active?'row-inactive':''}><td><div className="user-table-cell"><span className="user-table-avatar">{u.name?.charAt(0).toUpperCase()||'U'}</span><div><strong>{u.name||'(Chưa đặt tên)'} {isMe&&<span className="me-pill">Bạn</span>}</strong><span className="user-table-email">{u.email}</span></div></div></td><td><div className="user-contact-cell"><span>{u.phone||'—'}</span>{u.address&&<small title={u.address}>{u.address}</small>}</div></td><td><span className={'badge role-badge status-'+(u.role==='admin'?'delivered':u.role==='artisan'?'in_production':'bidding')}>{u.role==='admin'?'Ban quản lý':u.role==='artisan'?'Nghệ nhân':'Khách hàng'}</span></td><td><span className="user-date-cell">{date(u.createdAt)||'—'}</span></td><td><span className={'badge '+(u.active?'status-delivered':'status-draft')}>{u.active?'Hoạt động':'Đã khóa'}</span></td><td>{isMe?<span className="muted">Tài khoản này</span>:u.role==='admin'?<span className="muted">Quản trị viên</span>:<button className={'btn small '+(u.active?'outline danger':'')} disabled={busyId===u._id} onClick={()=>toggleStatus(u)}>{busyId===u._id?'Xử lý…':u.active?'Khóa tài khoản':'Mở khóa'}</button>}</td></tr>;})}</tbody></table></div>}</>;}
 
-function AccountProfile(){const {user,setUser,notify}=useApp(),state=useLoad('/auth/me');const [name,setName]=useState(''),[phone,setPhone]=useState(''),[address,setAddress]=useState(''),[savingProfile,setSavingProfile]=useState(false),[profileMsg,setProfileMsg]=useState({text:'',type:''});const [curPass,setCurPass]=useState(''),[newPass,setNewPass]=useState(''),[cfmPass,setCfmPass]=useState(''),[savingPass,setSavingPass]=useState(false),[passMsg,setPassMsg]=useState({text:'',type:''});useEffect(()=>{if(state.data){setName(state.data.name||'');setPhone(state.data.phone||'');setAddress(state.data.address||'');}},[state.data]);async function handleProfile(e){e.preventDefault();setSavingProfile(true);setProfileMsg({text:'',type:''});try{const updated=await api('/auth/profile',{method:'PATCH',body:{name,phone,address}});setUser(current=>({...current,...updated}));state.reload();setProfileMsg({text:'Đã lưu thông tin tài khoản thành công',type:'success'});notify('Đã cập nhật thông tin cá nhân');}catch(err){setProfileMsg({text:err.message,type:'error'});}finally{setSavingProfile(false);}}async function handlePassword(e){e.preventDefault();setPassMsg({text:'',type:''});if(newPass!==cfmPass){setPassMsg({text:'Mật khẩu xác nhận không khớp với mật khẩu mới',type:'error'});return;}if(newPass.length<10){setPassMsg({text:'Mật khẩu mới phải có tối thiểu 10 ký tự',type:'error'});return;}setSavingPass(true);try{await api('/auth/change-password',{method:'POST',body:{currentPassword:curPass,newPassword:newPass}});setCurPass('');setNewPass('');setCfmPass('');setPassMsg({text:'Đổi mật khẩu thành công! Hãy ghi nhớ mật khẩu mới.',type:'success'});notify('Đã đổi mật khẩu thành công');}catch(err){setPassMsg({text:err.message,type:'error'});}finally{setSavingPass(false);}}const roleTitle=user?.role==='admin'?'Ban quản lý':user?.role==='artisan'?'Nghệ nhân':'Khách hàng';return <><PageTitle eyebrow="THÔNG TIN CÁ NHÂN & BẢO MẬT" title="Hồ sơ tài khoản">Quản lý thông tin định danh, số điện thoại liên hệ, địa chỉ nhận hàng và mật khẩu đăng nhập.</PageTitle><LoadState {...state}/>{state.data&&<div className="account-container"><div className="panel account-hero-card"><div className="account-avatar-circle">{state.data.name?.charAt(0).toUpperCase()||'U'}</div><div className="account-hero-info"><h2>{state.data.name}</h2><div className="account-hero-meta"><span className={'badge status-'+(state.data.role==='admin'?'delivered':state.data.role==='artisan'?'in_production':'bidding')}>{roleTitle}</span><span className="meta-item"><Mail size={14}/> {state.data.email}</span>{state.data.createdAt&&<span className="meta-item"><Calendar size={14}/> Thành viên từ {date(state.data.createdAt)}</span>}<span className="meta-item active-status"><CheckCircle2 size={14}/> Tài khoản hoạt động</span></div></div></div><div className="account-sections-grid"><div className="panel"><h3><User size={18}/> Thông tin cá nhân & Liên hệ</h3><p className="muted">Thông tin này được dùng khi liên hệ trao đổi báo giá và giao nhận tranh.</p>{profileMsg.text&&<div className={'account-feedback feedback-'+profileMsg.type}>{profileMsg.type==='success'?<CheckCircle2 size={16}/>:<AlertCircle size={16}/>}<span>{profileMsg.text}</span></div>}<form onSubmit={handleProfile} className="account-form-grid"><label><span>Họ và tên *</span><input required maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder="Họ và tên"/></label><label><span>Số điện thoại liên hệ</span><input type="tel" maxLength={20} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="0912 345 678"/></label><label><span>Email đăng nhập (cố định)</span><input disabled value={state.data.email} className="disabled-input" title="Email định danh không thể thay đổi"/></label><label><span>Vai trò tài khoản</span><input disabled value={roleTitle} className="disabled-input" title="Vai trò được cấp bởi hệ thống"/></label><label className="wide"><span>Địa chỉ nhận hàng / Liên hệ mặc định</span><textarea rows={3} maxLength={300} value={address} onChange={e=>setAddress(e.target.value)} placeholder="Số nhà, đường/phố, thôn/xã, quận/huyện, tỉnh/thành phố"/></label><div className="wide button-row"><button className="btn" disabled={savingProfile}>{savingProfile?'Đang lưu…':'Lưu thay đổi'}</button></div></form></div><div className="panel"><h3><Lock size={18}/> Đổi mật khẩu</h3><p className="muted">Mật khẩu mới yêu cầu tối thiểu 10 ký tự để đảm bảo an toàn.</p>{passMsg.text&&<div className={'account-feedback feedback-'+passMsg.type}>{passMsg.type==='success'?<CheckCircle2 size={16}/>:<AlertCircle size={16}/>}<span>{passMsg.text}</span></div>}<form onSubmit={handlePassword} className="account-form-grid"><label className="wide"><span>Mật khẩu hiện tại *</span><input type="password" required value={curPass} onChange={e=>setCurPass(e.target.value)} placeholder="Nhập mật khẩu hiện tại"/></label><label className="wide"><span>Mật khẩu mới * (tối thiểu 10 ký tự)</span><input type="password" required minLength={10} maxLength={72} value={newPass} onChange={e=>setNewPass(e.target.value)} placeholder="Nhập mật khẩu mới"/></label><label className="wide"><span>Xác nhận mật khẩu mới *</span><input type="password" required minLength={10} maxLength={72} value={cfmPass} onChange={e=>setCfmPass(e.target.value)} placeholder="Nhập lại mật khẩu mới"/></label><div className="wide button-row"><button className="btn outline" disabled={savingPass}>{savingPass?'Đang xử lý…':'Cập nhật mật khẩu'}</button></div></form></div></div></div>}</>;}
+function AccountProfile(){
+  const {user,setUser,logoutAll,notify}=useApp(),state=useLoad('/auth/me'),sessions=useLoad('/auth/sessions');
+  const [name,setName]=useState(''),[phone,setPhone]=useState(''),[address,setAddress]=useState(''),[savingProfile,setSavingProfile]=useState(false),[profileMsg,setProfileMsg]=useState({text:'',type:''});
+  const [curPass,setCurPass]=useState(''),[newPass,setNewPass]=useState(''),[cfmPass,setCfmPass]=useState(''),[savingPass,setSavingPass]=useState(false),[passMsg,setPassMsg]=useState({text:'',type:''});
+  const [busySessionId,setBusySessionId]=useState('');
+  useEffect(()=>{if(state.data){setName(state.data.name||'');setPhone(state.data.phone||'');setAddress(state.data.address||'');}},[state.data]);
+  async function handleProfile(e){e.preventDefault();setSavingProfile(true);setProfileMsg({text:'',type:''});try{const updated=await api('/auth/profile',{method:'PATCH',body:{name,phone,address}});setUser(current=>({...current,...updated}));state.reload();setProfileMsg({text:'Đã lưu thông tin tài khoản thành công',type:'success'});notify('Đã cập nhật thông tin cá nhân');}catch(err){setProfileMsg({text:err.message,type:'error'});}finally{setSavingProfile(false);}}
+  async function handlePassword(e){
+    e.preventDefault();setPassMsg({text:'',type:''});
+    if(newPass!==cfmPass){setPassMsg({text:'Mật khẩu xác nhận không khớp với mật khẩu mới',type:'error'});return;}
+    if(newPass.length<10){setPassMsg({text:'Mật khẩu mới phải có tối thiểu 10 ký tự',type:'error'});return;}
+    setSavingPass(true);
+    try{
+      const hasPassword=state.data?.hasPassword!==false;
+      if(hasPassword){
+        await api('/auth/change-password',{method:'POST',body:{currentPassword:curPass,newPassword:newPass}});
+        setPassMsg({text:'Đổi mật khẩu thành công! Các thiết bị khác đã được đăng xuất.',type:'success'});
+        notify('Đã đổi mật khẩu thành công');
+      }else{
+        await api('/auth/set-password',{method:'POST',body:{newPassword:newPass}});
+        state.reload();
+        setPassMsg({text:'Thiết lập mật khẩu thành công! Từ giờ bạn có thể đăng nhập bằng cả Email và Google.',type:'success'});
+        notify('Đã thiết lập mật khẩu đăng nhập');
+      }
+      setCurPass('');setNewPass('');setCfmPass('');
+      sessions.reload();
+    }catch(err){setPassMsg({text:err.message,type:'error'});}finally{setSavingPass(false);}
+  }
+  async function handleRevokeSession(sid){
+    setBusySessionId(sid);
+    try{await api('/auth/sessions/'+sid,{method:'DELETE'});sessions.reload();notify('Đã đăng xuất phiên thiết bị');}catch(err){notify(err.message);}finally{setBusySessionId('');}
+  }
+  async function handleLogoutAll(){
+    if(!window.confirm('Đăng xuất khỏi tất cả các thiết bị (bao gồm thiết bị hiện tại)?'))return;
+    await logoutAll();
+  }
+  const roleTitle=user?.role==='admin'?'Ban quản lý':user?.role==='artisan'?'Nghệ nhân':'Khách hàng';
+  const hasPassword=state.data?.hasPassword!==false;
+  const providers=state.data?.authProviders||['local'];
+  return <>
+    <PageTitle eyebrow="THÔNG TIN CÁ NHÂN & BẢO MẬT" title="Hồ sơ tài khoản">Quản lý thông tin định danh, mật khẩu và các phiên đăng nhập đang hoạt động.</PageTitle>
+    <LoadState {...state}/>
+    {state.data&&<div className="account-container">
+      <div className="panel account-hero-card">
+        <div className="account-avatar-circle">{state.data.avatar?<img src={state.data.avatar} alt={state.data.name} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/>:(state.data.name?.charAt(0).toUpperCase()||'U')}</div>
+        <div className="account-hero-info">
+          <h2>{state.data.name}</h2>
+          <div className="account-hero-meta">
+            <span className={'badge status-'+(state.data.role==='admin'?'delivered':state.data.role==='artisan'?'in_production':'bidding')}>{roleTitle}</span>
+            <span className="meta-item"><Mail size={14}/> {state.data.email}</span>
+            {providers.includes('google')&&<span className="meta-item"><ShieldCheck size={14}/> Liên kết Google</span>}
+            {state.data.createdAt&&<span className="meta-item"><Calendar size={14}/> Thành viên từ {date(state.data.createdAt)}</span>}
+            <span className="meta-item active-status"><CheckCircle2 size={14}/> Tài khoản hoạt động</span>
+          </div>
+        </div>
+      </div>
+      <div className="account-sections-grid">
+        <div className="panel">
+          <h3><User size={18}/> Thông tin cá nhân &amp; Liên hệ</h3>
+          <p className="muted">Thông tin này được dùng khi liên hệ trao đổi báo giá và giao nhận tranh.</p>
+          {profileMsg.text&&<div className={'account-feedback feedback-'+profileMsg.type}>{profileMsg.type==='success'?<CheckCircle2 size={16}/>:<AlertCircle size={16}/>}<span>{profileMsg.text}</span></div>}
+          <form onSubmit={handleProfile} className="account-form-grid">
+            <label><span>Họ và tên *</span><input required maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder="Họ và tên"/></label>
+            <label><span>Số điện thoại liên hệ</span><input type="tel" maxLength={20} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="0912 345 678"/></label>
+            <label><span>Email đăng nhập (cố định)</span><input disabled value={state.data.email} className="disabled-input" title="Email định danh không thể thay đổi"/></label>
+            <label><span>Vai trò tài khoản</span><input disabled value={roleTitle} className="disabled-input" title="Vai trò được cấp bởi hệ thống"/></label>
+            <label className="wide"><span>Địa chỉ nhận hàng / Liên hệ mặc định</span><textarea rows={3} maxLength={300} value={address} onChange={e=>setAddress(e.target.value)} placeholder="Số nhà, đường/phố, thôn/xã, quận/huyện, tỉnh/thành phố"/></label>
+            <div className="wide button-row"><button className="btn" disabled={savingProfile}>{savingProfile?'Đang lưu…':'Lưu thay đổi'}</button></div>
+          </form>
+        </div>
+        <div className="panel">
+          <h3><Lock size={18}/> {hasPassword?'Đổi mật khẩu':'Thiết lập mật khẩu'}</h3>
+          <p className="muted">{hasPassword?'Mật khẩu mới yêu cầu tối thiểu 10 ký tự. Khi đổi, các thiết bị khác sẽ tự đăng xuất.':'Tài khoản hiện đăng nhập bằng Google. Đặt mật khẩu nếu bạn muốn đăng nhập thêm bằng Email.'}</p>
+          {passMsg.text&&<div className={'account-feedback feedback-'+passMsg.type}>{passMsg.type==='success'?<CheckCircle2 size={16}/>:<AlertCircle size={16}/>}<span>{passMsg.text}</span></div>}
+          <form onSubmit={handlePassword} className="account-form-grid">
+            {hasPassword&&<label className="wide"><span>Mật khẩu hiện tại *</span><input type="password" required value={curPass} onChange={e=>setCurPass(e.target.value)} placeholder="Nhập mật khẩu hiện tại"/></label>}
+            <label className="wide"><span>Mật khẩu mới * (tối thiểu 10 ký tự)</span><input type="password" required minLength={10} maxLength={72} value={newPass} onChange={e=>setNewPass(e.target.value)} placeholder="Nhập mật khẩu mới"/></label>
+            <label className="wide"><span>Xác nhận mật khẩu mới *</span><input type="password" required minLength={10} maxLength={72} value={cfmPass} onChange={e=>setCfmPass(e.target.value)} placeholder="Nhập lại mật khẩu mới"/></label>
+            <div className="wide button-row"><button className="btn outline" disabled={savingPass}>{savingPass?'Đang xử lý…':hasPassword?'Cập nhật mật khẩu':'Thiết lập mật khẩu'}</button></div>
+          </form>
+        </div>
+      </div>
+      <div className="panel" style={{marginTop:20}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:12}}>
+          <div>
+            <h3 style={{margin:'0 0 4px'}}>Phiên đăng nhập đang hoạt động ({sessions.data?.length||0})</h3>
+            <p className="muted" style={{margin:0}}>Phiên được bảo vệ bằng cơ chế xoay vòng Refresh Token (HttpOnly Cookie).</p>
+          </div>
+          <button type="button" className="btn outline small" onClick={handleLogoutAll}>Đăng xuất mọi thiết bị</button>
+        </div>
+        <LoadState {...sessions}/>
+        {sessions.data&&sessions.data.length>0&&(
+          <div style={{display:'grid',gap:10}}>
+            {sessions.data.map(s=>(
+              <div key={s.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,padding:'12px 14px',border:'1px solid var(--line)',background:'var(--bg)'}}>
+                <div>
+                  <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+                    <strong>{s.device}</strong>
+                    {s.current&&<span className="badge status-delivered">Thiết bị hiện tại</span>}
+                  </div>
+                  <div style={{fontSize:'12.5px',color:'var(--muted)',marginTop:4}}>
+                    Đăng nhập: {new Date(s.createdAt).toLocaleString('vi-VN')} · Hết hạn: {date(s.expiresAt)}
+                  </div>
+                </div>
+                {!s.current&&(
+                  <button type="button" className="btn ghost small" disabled={busySessionId===s.id} onClick={()=>handleRevokeSession(s.id)}>
+                    {busySessionId===s.id?'Đang thu hồi…':'Thu hồi'}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>}
+  </>;
+}
 
 export function QuoteDetail(){const {user,loading}=useApp();if(loading)return <LoadState loading/>;if(!user)return <Navigate to="/dang-nhap" replace/>;return <QuoteContent/>;}
 function QuoteContent(){
@@ -2159,7 +2275,7 @@ function QuoteContent(){
               </div>
             </div>
           ))}
-          <p className="muted">Mọi thay đổi trạng thái được lưu lại minh bạch trên hệ thống.</p>
+          <p className="muted">{isAssignedToOtherWorkshop ? 'Phiên chào giá đã kết thúc.' : 'Mọi thay đổi trạng thái được lưu lại minh bạch trên hệ thống.'}</p>
         </aside>
       </div>
 

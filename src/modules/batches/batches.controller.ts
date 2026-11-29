@@ -11,6 +11,8 @@ import {
 import { ApiTags } from "@nestjs/swagger";
 import { Response } from "express";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { Roles } from "../../common/decorators/roles.decorator";
+import { RolesGuard } from "../../common/guards/roles.guard";
 import { AuthGuard } from "../auth/guards/auth.guard";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { BatchesService } from "./batches.service";
@@ -36,7 +38,8 @@ export class BatchesController {
     res.type("png").send(buffer);
   }
   @Get("studio/batches")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   list(
     @CurrentUser()
     actor: Actor,
@@ -44,7 +47,8 @@ export class BatchesController {
     return this.service.list(actor);
   }
   @Post("studio/batches")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   create(
     @CurrentUser()
     actor: Actor,
@@ -54,7 +58,8 @@ export class BatchesController {
     return this.service.create(actor, body);
   }
   @Patch("studio/batches/:id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   edit(
     @CurrentUser()
     actor: Actor,
@@ -66,7 +71,8 @@ export class BatchesController {
     return this.service.edit(actor, key, body);
   }
   @Post("studio/batches/:id/events")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("artisan")
   event(
     @CurrentUser()
     actor: Actor,

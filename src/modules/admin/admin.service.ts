@@ -27,6 +27,8 @@ export class AdminService {
   constructor(
     @InjectModel("Account")
     private readonly usersModel: Model<Record<string, any>>,
+    @InjectModel("RefreshSession")
+    private readonly sessionsModel: Model<Record<string, any>>,
     @InjectModel("Studio")
     private readonly workshopsModel: Model<Record<string, any>>,
     @InjectModel("Artwork")
@@ -109,6 +111,12 @@ export class AdminService {
       { new: true },
     );
     if (!item) throw new NotFoundException();
+    if (data.active === false) {
+      await this.sessionsModel.updateMany(
+        { userId: String(item._id), revokedAt: null },
+        { $set: { revokedAt: new Date() } },
+      );
+    }
     return item;
   }
 
