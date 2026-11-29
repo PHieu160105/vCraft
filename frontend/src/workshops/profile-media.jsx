@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, ImageOff, RotateCcw, X } from 'lucide-react';
+import { createPortal } from '../management/presentation';
+import { ChevronLeft, ChevronRight, ImageOff, RotateCcw, X } from '../management/icons';
 
 export function WorkshopImage({ src, alt, className = '', retry = false, ...props }) {
   const [failed, setFailed] = useState(false);

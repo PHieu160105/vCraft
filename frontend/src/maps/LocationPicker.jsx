@@ -27,8 +27,8 @@ export function LocationPicker({ latitude, longitude, onChange }) {
     marker.current.bindTooltip('Vị trí xưởng', { permanent: true, direction: 'top', offset: [0, -8] }).openTooltip();
     instance.on('click', event => place(event.latlng));
     marker.current.on('dragend', event => place(event.target.getLatLng()));
-    setTimeout(() => instance.invalidateSize(), 0);
-    return () => { instance.remove(); map.current = null; marker.current = null; };
+    const resizeTimer = setTimeout(() => instance.invalidateSize(), 0);
+    return () => { clearTimeout(resizeTimer); instance.remove(); map.current = null; marker.current = null; };
   }, []);
   useEffect(() => {
     const lat = Number(latitude); const lng = Number(longitude);

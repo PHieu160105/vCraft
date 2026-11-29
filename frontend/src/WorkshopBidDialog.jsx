@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { X, AlertCircle } from 'lucide-react';
+import { createPortal } from './management/presentation';
+import { X, AlertCircle } from './management/icons';
 import { money, date } from './shared';
 
 export function WorkshopBidDialog({ quote, initialBid, onClose, onSubmit }) {

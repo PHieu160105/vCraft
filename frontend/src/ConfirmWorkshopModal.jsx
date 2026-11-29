@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Check } from 'lucide-react';
+import { createPortal } from './management/presentation';
+import { X, Check } from './management/icons';
 import { money } from './shared';
 
 export function ConfirmWorkshopModal({ quote, bid, studioName, onClose, onConfirm, busy }) {

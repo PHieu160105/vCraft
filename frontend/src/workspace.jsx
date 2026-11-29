@@ -1,22 +1,52 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Plus, ArrowUpRight, Palette, Layers, ClipboardList, Users, Newspaper, Home, Check, Edit3, Trash2, RefreshCw, Send, MapPin, ShieldCheck, X, Landmark, Search, Eye, User, Lock, Mail, Calendar, CheckCircle2, AlertCircle, UserCheck } from 'lucide-react';
+import { createPortal } from './management/presentation';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Plus, ArrowUpRight, Palette, Layers, ClipboardList, Users, Newspaper, Home, Check, Edit3, Trash2, RefreshCw, Send, MapPin, ShieldCheck, X, Landmark, Search, Eye, User, Lock, Mail, Calendar, CheckCircle2, AlertCircle, UserCheck } from './management/icons';
 import { api, useApp, useLoad, LoadState, Empty, Badge, FormDialog, PageTitle, CATEGORIES, STATUS, money, date, ImageUpload, Pagination } from './shared';
 
 import { BatchLandingDialog, BatchPageLinks } from './BatchLandingDialog';
+import { useManagement } from './management/presentation';
+import { managementDefaultTab, managementTabs } from './management/ManagementShell';
+import { Overview } from './management/Overview';
 import { StudioEditor } from './StudioProfileEditor';
 import { ProductionJournal } from './ProductionJournal';
 import { WorkshopBidDialog } from './WorkshopBidDialog';
 import { ConfirmWorkshopModal } from './ConfirmWorkshopModal';
 import { CompletionConfirmModal } from './CompletionConfirmModal';
+import { getWorkshopStoryExcerpt } from './workshops/story-book.mjs';
 const field=(name,label,type='text',extra={})=>({name,label,type,...extra});
 const quoteFields=[field('title','Tên yêu cầu'),field('category','Phân loại','select',{options:CATEGORIES}),field('quantity','Số lượng bản tranh','number',{min:1,step:1}),field('deadline','Hạn giao hàng','date'),field('description','Mô tả yêu cầu / quy cách','textarea',{wide:true})];
 const productFields=[field('name','Tên tranh'),field('category','Phân loại','select',{options:CATEGORIES}),field('price','Giá tham khảo (VNĐ)','number',{min:0}),field('dimensions','Kích thước'),field('material','Chất liệu'),field('published','Công khai sản phẩm','checkbox'),field('description','Câu chuyện bức tranh','textarea',{wide:true}),field('images','Ảnh sản phẩm','images',{wide:true})];
 const studioFields=[field('name','Tên xưởng'),field('address','Địa chỉ'),field('location','Vị trí xưởng','map',{wide:true}),field('visitingHours','Giờ đón khách'),field('openForVisits','Mở cửa đón khách','checkbox'),field('story','Câu chuyện gia đình / lịch sử làm nghề','textarea',{wide:true}),field('categories','Phân loại nhận sản xuất','categories',{wide:true}),field('images','Ảnh hồ sơ xưởng (tối đa 8 ảnh)','images',{wide:true}),field('certificates','Ảnh chứng nhận chất lượng','images',{wide:true,required:false})];
 const newsFields=[field('title','Tiêu đề'),field('category','Chuyên mục','select',{options:['Thông báo','Làng nghề','Sự kiện']}),field('body','Nội dung','textarea',{wide:true,maxLength:15000}),field('pictures','Ảnh minh họa','images',{wide:true,required:false}),field('published','Công khai','checkbox')];
 const pick=(obj,fields)=>Object.fromEntries(fields.map(f=>[f.name,obj[f.name]??(f.type==='images'||f.type==='categories'?[]:f.type==='checkbox'?false:'')]));
-export function Dashboard(){const {user,loading}=useApp(),[tab,setTab]=useState('quotes');if(loading)return <LoadState loading/>;if(!user)return <Navigate to="/dang-nhap" replace/>;const items=user.role==='artisan'?[['quotes','Yêu cầu báo giá',ClipboardList],['studio','Hồ sơ xưởng',Home],['products','Tranh của xưởng',Palette],['batches','Lô tranh & nhật ký',Layers],['account','Hồ sơ tài khoản',UserCheck]]:user.role==='admin'?[['quotes','Thống kê đơn hàng',ClipboardList],['artworks','Quản lý tranh',Landmark],['artisans','Nghệ nhân & xưởng',Users],['users','Quản lý tài khoản',ShieldCheck],['news','Tin tức cộng đồng',Newspaper],['account','Hồ sơ tài khoản',UserCheck]]:[['quotes','Yêu cầu đặt tranh',ClipboardList],['account','Hồ sơ tài khoản',UserCheck]];return <section className="workspace wrap"><aside className="workspace-sidebar"><span className="eyebrow">KHÔNG GIAN LÀM VIỆC</span><h2>{user.name}</h2><span className="role-label">{user.role==='admin'?'Ban quản lý':user.role==='artisan'?'Nghệ nhân':'Khách hàng'}</span><nav>{items.map(([key,label,Icon])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}><Icon size={18}/>{label}</button>)}</nav><div className="sidebar-note"><ShieldCheck/><p>Mỗi tác phẩm một câu chuyện. Mỗi đơn hàng một kết nối.</p></div></aside><div className="workspace-content" key={tab}>{tab==='quotes'&&<QuotesList/>}{tab==='studio'&&<StudioEditor/>}{tab==='products'&&<ProductsEditor/>}{tab==='batches'&&<BatchesEditor onOpenQuotes={()=>setTab('quotes')}/>}{tab==='artisans'&&<ArtisansAdmin/>}{(tab==='artworks'||tab==='heritage')&&<ArtworksAdmin/>}{tab==='news'&&<NewsEditor/>}{tab==='users'&&<UsersAdmin/>}{tab==='account'&&<AccountProfile/>}</div></section>;}
+export function Dashboard() {
+  const { user, loading } = useApp();
+  if (loading) return <LoadState loading />;
+  if (!user) return <Navigate to="/dang-nhap" replace />;
+  return <ManagementWorkspace user={user} />;
+}
+function ManagementWorkspace({ user }) {
+  const [params, setParams] = useSearchParams();
+  const tabs = managementTabs(user.role);
+  const defaultTab = managementDefaultTab(user.role);
+  const requested = params.get('tab') || defaultTab;
+  const tab = tabs.some(([key]) => key === requested) ? requested : defaultTab;
+  const openTab = key => setParams({ tab: key });
+  return <div className="workspace-content management-workspace" key={tab}>
+    {tab === 'overview' && <Overview />}
+    {tab === 'quotes' && <QuotesList />}
+    {tab === 'studio' && <StudioEditor />}
+    {tab === 'products' && <ProductsEditor />}
+    {tab === 'batches' && <BatchesEditor onOpenQuotes={() => openTab('quotes')} />}
+    {tab === 'artisans' && <ArtisansAdmin />}
+    {tab === 'artworks' && <ArtworksAdmin />}
+    {tab === 'news' && <NewsEditor />}
+    {tab === 'users' && <UsersAdmin />}
+    {tab === 'account' && <AccountProfile />}
+  </div>;
+}
+
 function QuotesList(){
   const {user}=useApp(),state=useLoad('/quotes'),studio=useLoad(user.role==='artisan'?'/studio':'/auth/me'),[dialog,setDialog]=useState(false),navigate=useNavigate(),[filter,setFilter]=useState('');
   const myStudioId=user.role==='artisan'?studio.data?._id:null;
@@ -653,13 +683,13 @@ function BatchesEditor({ onOpenQuotes }) {
     field('note', 'Mô tả công đoạn', 'textarea', { wide: true }), field('images', 'Ảnh bằng chứng', 'images', { wide: true })];
   return <><PageTitle eyebrow="MINH BẠCH TỪNG CÔNG ĐOẠN" title="Lô tranh & nhật ký">
     Lô tranh và landing page được tạo khi xưởng hoàn thành phần việc trong yêu cầu đặt tranh.</PageTitle>
-    <button type="button" className="text-link" onClick={onOpenQuotes}>Mở mục Yêu cầu báo giá để hoàn thành lô →</button>
+    <button type="button" className="text-link" onClick={onOpenQuotes}>Yêu cầu báo giá</button>
     <LoadState {...state} />
     {state.data?.length === 0 && <Empty title="Chưa có lô tranh"><p>Hoàn thành phần việc, điền câu chuyện và nhật ký để tạo trang truy xuất.</p></Empty>}
     <div className="batch-manage">{state.data?.map(batch => <article className="panel" key={batch._id}>
       <div className="section-head"><div><span className="eyebrow">{batch.code}</span><h3>{name(batch)}</h3>
         <p>{batch.quantity} bản · {batch.published ? 'Đang công khai' : 'Chưa công khai'}</p></div>
-        {batch.quoteId && <Link className="text-link" to={'/quotes/' + batch.quoteId}>Yêu cầu gốc ↗</Link>}</div>
+        {batch.quoteId && <Link className="text-link" to={'/quotes/' + batch.quoteId}>Yêu cầu gốc</Link>}</div>
       <p className="prose">{batch.story}</p>
       {batch.published && <BatchPageLinks batchId={batch._id} />}
       <div className="mini-timeline">{batch.events.map((event, index) => <div key={event._id || index}><Check size={15} /><span>{date(event.date)}</span><strong>{event.title}</strong></div>)}</div>
@@ -1300,7 +1330,8 @@ function RejectArtworkModal({ art, onClose, onSubmit }) {
 }
 
 function CustomArtworksTab() {
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [params] = useSearchParams();
+  const [statusFilter, setStatusFilter] = useState(() => ['pending', 'approved', 'rejected'].includes(params.get('approval')) ? params.get('approval') : 'all');
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -1634,7 +1665,8 @@ function CustomArtworksTab() {
 }
 
 function ArtworksAdmin() {
-  const [tab, setTab] = useState('heritage');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => params.get('artworkType') === 'custom' ? 'custom' : 'heritage');
 
   return (
     <div className="artworks-admin-wrap">
@@ -1671,15 +1703,14 @@ function ArtworksAdmin() {
 const HeritageAdmin = ArtworksAdmin;
 
 
-function ArtisansAdmin(){const state=useLoad('/admin/workshops'),users=useLoad('/admin/users'),[create,setCreate]=useState(false),[editWorkshop,setEditWorkshop]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),{notify}=useApp();async function action(url,body){setBusy(true);setError('');try{await api(url,{method:'PATCH',body});state.reload();users.reload();notify('Đã cập nhật');}catch(e){setError(e.message);}finally{setBusy(false);}}return <><PageTitle eyebrow="BAN QUẢN LÝ LÀNG NGHỀ" title="Nghệ nhân & kiểm duyệt" action={<button className="btn" onClick={()=>setCreate(true)}><Plus size={18}/> Cấp tài khoản</button>}/><LoadState {...state}/>{error&&<p className="error">{error}</p>}<div className="admin-studios">{state.data?.map(s=>{const u=users.data?.find(u=>u._id===s.ownerId);return <article className="panel" key={s._id}><span className={'badge '+(s.approved?'status-delivered':'status-draft')}>{s.approved?'Đã duyệt':'Chờ kiểm duyệt'}</span><h3>{s.name}</h3><p>{u?.name} · {u?.email}</p><p>{s.address}</p><p className="prose">{s.story}</p><div className="thumbnails">{s.images.map((src,i)=><a href={src} target="_blank" rel="noreferrer" key={i}><img src={src} alt="Hồ sơ xưởng"/></a>)}{s.certificates.map((src,i)=><a href={src} target="_blank" rel="noreferrer" key={'c'+i}><img src={src} alt="Chứng nhận"/></a>)}</div><div className="button-row"><button className="btn outline small" disabled={busy} onClick={()=>setEditWorkshop(s)}><Edit3 size={15}/> Sửa xưởng</button><button className="btn outline small" disabled={busy} onClick={()=>action('/admin/workshops/'+s._id+'/approval',{approved:!s.approved})}>{s.approved?'Thu hồi công khai':'Duyệt xưởng'}</button>{u&&<button className="text-link" disabled={busy} onClick={()=>action('/admin/users/'+u._id,{active:!u.active})}>{u.active?'Khóa tài khoản':'Mở lại tài khoản'}</button>}</div></article>;})}</div>{create&&<FormDialog title="Cấp tài khoản nghệ nhân" fields={[field('accountName','Họ tên nghệ nhân','text',{autoComplete:'off'}),field('email','Email đăng nhập','email',{autoComplete:'new-email'}),field('password','Mật khẩu ban đầu (10–72 ký tự)','password',{autoComplete:'new-password'}),...studioFields]} initial={{accountName:'',email:'',password:'',name:'',address:'',story:'',categories:CATEGORIES,images:[],certificates:[],latitude:21.0606,longitude:106.0813,visitingHours:'08:00–17:00',openForVisits:false}} onClose={()=>setCreate(false)} submitLabel="Cấp tài khoản" onSubmit={async values=>{const {accountName,email,password,location,...workshop}=values;await api('/admin/artisans',{method:'POST',body:{name:accountName,email,password,workshop}});state.reload();users.reload();notify('Đã cấp tài khoản và công khai xưởng ngay.');}}/>}{editWorkshop&&<FormDialog title={'Chỉnh sửa xưởng: '+editWorkshop.name} fields={studioFields} initial={{...pick(editWorkshop,studioFields),latitude:editWorkshop.latitude??21.0606,longitude:editWorkshop.longitude??106.0813}} onClose={()=>setEditWorkshop(null)} submitLabel="Lưu thông tin xưởng" onSubmit={async values=>{const {location,...body}=values;await api('/admin/workshops/'+editWorkshop._id,{method:'PATCH',body});state.reload();notify('Đã cập nhật thông tin xưởng');}}/>}</>;}
+function ArtisansAdmin(){const state=useLoad('/admin/workshops'),users=useLoad('/admin/users'),[create,setCreate]=useState(false),[editWorkshop,setEditWorkshop]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),{notify}=useApp();async function action(url,body){setBusy(true);setError('');try{await api(url,{method:'PATCH',body});state.reload();users.reload();notify('Đã cập nhật');}catch(e){setError(e.message);}finally{setBusy(false);}}return <><PageTitle eyebrow="BAN QUẢN LÝ LÀNG NGHỀ" title="Nghệ nhân & kiểm duyệt" action={<button className="btn" onClick={()=>setCreate(true)}><Plus size={18}/> Cấp tài khoản</button>}/><LoadState {...state}/>{error&&<p className="error">{error}</p>}<div className="admin-studios">{state.data?.map(s=>{const u=users.data?.find(u=>u._id===s.ownerId);return <article className="panel admin-studio-card" key={s._id}><span className={'badge '+(s.approved?'status-delivered':'status-draft')}>{s.approved?'Đã duyệt':'Chờ kiểm duyệt'}</span><h3>{s.name}</h3><p>{u?.name} · {u?.email}</p><p>{s.address}</p><p className="prose admin-studio-story">{getWorkshopStoryExcerpt(s.story, 320)}</p><div className="thumbnails">{s.images.map((src,i)=><a href={src} target="_blank" rel="noreferrer" key={i}><img src={src} alt="Hồ sơ xưởng"/></a>)}{s.certificates.map((src,i)=><a href={src} target="_blank" rel="noreferrer" key={'c'+i}><img src={src} alt="Chứng nhận"/></a>)}</div><div className="button-row"><button className="btn outline small" disabled={busy} onClick={()=>setEditWorkshop(s)}><Edit3 size={15}/> Sửa xưởng</button><button className="btn outline small" disabled={busy} onClick={()=>action('/admin/workshops/'+s._id+'/approval',{approved:!s.approved})}>{s.approved?'Thu hồi công khai':'Duyệt xưởng'}</button>{u&&<button className="text-link" disabled={busy} onClick={()=>action('/admin/users/'+u._id,{active:!u.active})}>{u.active?'Khóa tài khoản':'Mở lại tài khoản'}</button>}</div></article>;})}</div>{create&&<FormDialog title="Cấp tài khoản nghệ nhân" fields={[field('accountName','Họ tên nghệ nhân','text',{autoComplete:'off'}),field('email','Email đăng nhập','email',{autoComplete:'new-email'}),field('password','Mật khẩu ban đầu (10–72 ký tự)','password',{autoComplete:'new-password'}),...studioFields]} initial={{accountName:'',email:'',password:'',name:'',address:'',story:'',categories:CATEGORIES,images:[],certificates:[],latitude:21.0606,longitude:106.0813,visitingHours:'08:00–17:00',openForVisits:false}} onClose={()=>setCreate(false)} submitLabel="Cấp tài khoản" onSubmit={async values=>{const {accountName,email,password,location,...workshop}=values;await api('/admin/artisans',{method:'POST',body:{name:accountName,email,password,workshop}});state.reload();users.reload();notify('Đã cấp tài khoản và công khai xưởng ngay.');}}/>}{editWorkshop&&<FormDialog title={'Chỉnh sửa xưởng: '+editWorkshop.name} fields={studioFields} initial={{...pick(editWorkshop,studioFields),latitude:editWorkshop.latitude??21.0606,longitude:editWorkshop.longitude??106.0813}} onClose={()=>setEditWorkshop(null)} submitLabel="Lưu thông tin xưởng" onSubmit={async values=>{const {location,...body}=values;await api('/admin/workshops/'+editWorkshop._id,{method:'PATCH',body});state.reload();notify('Đã cập nhật thông tin xưởng');}}/>}</>;}
 function NewsEditor(){const state=useLoad('/news/manage'),[edit,setEdit]=useState(null),[error,setError]=useState(''),{notify}=useApp();async function remove(n){if(!window.confirm('Xóa tin “'+n.title+'”?'))return;try{await api('/news/'+n._id,{method:'DELETE'});state.reload();notify('Đã xóa tin');}catch(e){setError(e.message);}}return <><PageTitle eyebrow="NHỊP SỐNG CỘNG ĐỒNG" title="Quản lý tin tức" action={<button className="btn" onClick={()=>setEdit({category:'Thông báo',pictures:[],published:false})}><Plus size={17}/> Viết tin</button>}/><LoadState {...state}/>{error&&<p className="error">{error}</p>}{state.data?.length===0&&<Empty title="Chưa có tin tức"/>}{state.data?.map(n=><article className="panel" key={n._id}><span className="eyebrow">{n.category} · {n.published?'Công khai':'Bản nháp'}</span><h3>{n.title}</h3><p>{n.body.slice(0,180)}…</p><div className="button-row"><button className="btn outline small" onClick={()=>setEdit({...n,pictures:n.image?[n.image]:[]})}><Edit3 size={15}/> Chỉnh sửa</button><button className="text-link danger" onClick={()=>remove(n)}><Trash2 size={15}/> Xóa tin</button></div></article>)}{edit&&<FormDialog title={edit._id?'Chỉnh sửa tin':'Viết tin cộng đồng'} fields={newsFields} initial={pick(edit,newsFields)} onClose={()=>setEdit(null)} onSubmit={async values=>{const {pictures,...body}=values;body.image=pictures[0]||'';await api('/news'+(edit._id?'/'+edit._id:''),{method:edit._id?'PATCH':'POST',body});state.reload();notify('Đã lưu tin tức');}}/>}</>;}
 function UsersAdmin(){const state=useLoad('/admin/users'),[search,setSearch]=useState(''),[roleFilter,setRoleFilter]=useState(''),[statusFilter,setStatusFilter]=useState(''),[busyId,setBusyId]=useState(''),{user:currentAdmin,notify}=useApp();const allUsers=state.data||[];const buyersCount=allUsers.filter(u=>u.role==='buyer').length,artisansCount=allUsers.filter(u=>u.role==='artisan').length,adminsCount=allUsers.filter(u=>u.role==='admin').length;const filteredUsers=allUsers.filter(u=>{if(roleFilter&&u.role!==roleFilter)return false;if(statusFilter==='active'&&!u.active)return false;if(statusFilter==='inactive'&&u.active)return false;if(search){const q=search.toLowerCase();return u.name?.toLowerCase().includes(q)||u.email?.toLowerCase().includes(q)||u.phone?.toLowerCase().includes(q);}return true;});async function toggleStatus(targetUser){if(targetUser._id===currentAdmin?.id){alert('Không thể tự khóa tài khoản của chính mình!');return;}const act=targetUser.active?'khóa':'mở khóa';if(!window.confirm(`Bạn có chắc muốn ${act} tài khoản “${targetUser.name||targetUser.email}”?`))return;setBusyId(targetUser._id);try{await api('/admin/users/'+targetUser._id,{method:'PATCH',body:{active:!targetUser.active}});state.reload();notify(`Đã ${act} tài khoản thành công`);}catch(err){notify(err.message);}finally{setBusyId('');}}return <><PageTitle eyebrow="BAN QUẢN LÝ LÀNG NGHỀ" title="Quản lý tài khoản người dùng">Theo dõi toàn bộ tài khoản khách hàng, nghệ nhân và ban quản lý trên nền tảng vCraft Đông Hồ.</PageTitle><div className="stats-grid"><div><span>Tổng người dùng</span><strong>{allUsers.length}</strong></div><div><span>Khách hàng</span><strong>{buyersCount}</strong></div><div><span>Nghệ nhân</span><strong>{artisansCount}</strong></div><div><span>Ban quản lý</span><strong>{adminsCount}</strong></div></div><div className="table-toolbar"><div className="search-box"><Search size={16}/><input type="search" placeholder="Tìm theo tên, email, số điện thoại…" value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" onClick={()=>setSearch('')}>Xóa</button>}</div><div className="filter-selects"><select value={roleFilter} onChange={e=>setRoleFilter(e.target.value)} aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option><option value="buyer">Khách hàng</option><option value="artisan">Nghệ nhân</option><option value="admin">Ban quản lý</option></select><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="active">Đang hoạt động</option><option value="inactive">Đã bị khóa</option></select><button className="text-link" onClick={state.reload}><RefreshCw size={15}/> Làm mới</button></div></div><LoadState {...state}/>{state.data&&filteredUsers.length===0&&<Empty title="Không tìm thấy tài khoản phù hợp"><p>Thử đổi từ khóa tìm kiếm hoặc bỏ bộ lọc vai trò/trạng thái.</p></Empty>}{state.data&&filteredUsers.length>0&&<div className="users-table-shell"><table className="users-table"><thead><tr><th>Thành viên</th><th>Liên hệ</th><th>Vai trò</th><th>Ngày tham gia</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{filteredUsers.map(u=>{const isMe=u._id===currentAdmin?.id;return <tr key={u._id} className={!u.active?'row-inactive':''}><td><div className="user-table-cell"><span className="user-table-avatar">{u.name?.charAt(0).toUpperCase()||'U'}</span><div><strong>{u.name||'(Chưa đặt tên)'} {isMe&&<span className="me-pill">Bạn</span>}</strong><span className="user-table-email">{u.email}</span></div></div></td><td><div className="user-contact-cell"><span>{u.phone||'—'}</span>{u.address&&<small title={u.address}>{u.address}</small>}</div></td><td><span className={'badge role-badge status-'+(u.role==='admin'?'delivered':u.role==='artisan'?'in_production':'bidding')}>{u.role==='admin'?'Ban quản lý':u.role==='artisan'?'Nghệ nhân':'Khách hàng'}</span></td><td><span className="user-date-cell">{date(u.createdAt)||'—'}</span></td><td><span className={'badge '+(u.active?'status-delivered':'status-draft')}>{u.active?'Hoạt động':'Đã khóa'}</span></td><td>{isMe?<span className="muted">Tài khoản này</span>:u.role==='admin'?<span className="muted">Quản trị viên</span>:<button className={'btn small '+(u.active?'outline danger':'')} disabled={busyId===u._id} onClick={()=>toggleStatus(u)}>{busyId===u._id?'Xử lý…':u.active?'Khóa tài khoản':'Mở khóa'}</button>}</td></tr>;})}</tbody></table></div>}</>;}
 
 function AccountProfile(){
-  const {user,setUser,logoutAll,notify}=useApp(),state=useLoad('/auth/me'),sessions=useLoad('/auth/sessions');
+  const {user,setUser,notify}=useApp(),state=useLoad('/auth/me');
   const [name,setName]=useState(''),[phone,setPhone]=useState(''),[address,setAddress]=useState(''),[savingProfile,setSavingProfile]=useState(false),[profileMsg,setProfileMsg]=useState({text:'',type:''});
   const [curPass,setCurPass]=useState(''),[newPass,setNewPass]=useState(''),[cfmPass,setCfmPass]=useState(''),[savingPass,setSavingPass]=useState(false),[passMsg,setPassMsg]=useState({text:'',type:''});
-  const [busySessionId,setBusySessionId]=useState('');
   useEffect(()=>{if(state.data){setName(state.data.name||'');setPhone(state.data.phone||'');setAddress(state.data.address||'');}},[state.data]);
   async function handleProfile(e){e.preventDefault();setSavingProfile(true);setProfileMsg({text:'',type:''});try{const updated=await api('/auth/profile',{method:'PATCH',body:{name,phone,address}});setUser(current=>({...current,...updated}));state.reload();setProfileMsg({text:'Đã lưu thông tin tài khoản thành công',type:'success'});notify('Đã cập nhật thông tin cá nhân');}catch(err){setProfileMsg({text:err.message,type:'error'});}finally{setSavingProfile(false);}}
   async function handlePassword(e){
@@ -1700,22 +1731,13 @@ function AccountProfile(){
         notify('Đã thiết lập mật khẩu đăng nhập');
       }
       setCurPass('');setNewPass('');setCfmPass('');
-      sessions.reload();
     }catch(err){setPassMsg({text:err.message,type:'error'});}finally{setSavingPass(false);}
-  }
-  async function handleRevokeSession(sid){
-    setBusySessionId(sid);
-    try{await api('/auth/sessions/'+sid,{method:'DELETE'});sessions.reload();notify('Đã đăng xuất phiên thiết bị');}catch(err){notify(err.message);}finally{setBusySessionId('');}
-  }
-  async function handleLogoutAll(){
-    if(!window.confirm('Đăng xuất khỏi tất cả các thiết bị (bao gồm thiết bị hiện tại)?'))return;
-    await logoutAll();
   }
   const roleTitle=user?.role==='admin'?'Ban quản lý':user?.role==='artisan'?'Nghệ nhân':'Khách hàng';
   const hasPassword=state.data?.hasPassword!==false;
   const providers=state.data?.authProviders||['local'];
   return <>
-    <PageTitle eyebrow="THÔNG TIN CÁ NHÂN & BẢO MẬT" title="Hồ sơ tài khoản">Quản lý thông tin định danh, mật khẩu và các phiên đăng nhập đang hoạt động.</PageTitle>
+    <PageTitle eyebrow="THÔNG TIN CÁ NHÂN & BẢO MẬT" title="Hồ sơ tài khoản">Quản lý thông tin cá nhân và mật khẩu.</PageTitle>
     <LoadState {...state}/>
     {state.data&&<div className="account-container">
       <div className="panel account-hero-card">
@@ -1757,44 +1779,13 @@ function AccountProfile(){
           </form>
         </div>
       </div>
-      <div className="panel" style={{marginTop:20}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:12}}>
-          <div>
-            <h3 style={{margin:'0 0 4px'}}>Phiên đăng nhập đang hoạt động ({sessions.data?.length||0})</h3>
-            <p className="muted" style={{margin:0}}>Phiên được bảo vệ bằng cơ chế xoay vòng Refresh Token (HttpOnly Cookie).</p>
-          </div>
-          <button type="button" className="btn outline small" onClick={handleLogoutAll}>Đăng xuất mọi thiết bị</button>
-        </div>
-        <LoadState {...sessions}/>
-        {sessions.data&&sessions.data.length>0&&(
-          <div style={{display:'grid',gap:10}}>
-            {sessions.data.map(s=>(
-              <div key={s.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,padding:'12px 14px',border:'1px solid var(--line)',background:'var(--bg)'}}>
-                <div>
-                  <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
-                    <strong>{s.device}</strong>
-                    {s.current&&<span className="badge status-delivered">Thiết bị hiện tại</span>}
-                  </div>
-                  <div style={{fontSize:'12.5px',color:'var(--muted)',marginTop:4}}>
-                    Đăng nhập: {new Date(s.createdAt).toLocaleString('vi-VN')} · Hết hạn: {date(s.expiresAt)}
-                  </div>
-                </div>
-                {!s.current&&(
-                  <button type="button" className="btn ghost small" disabled={busySessionId===s.id} onClick={()=>handleRevokeSession(s.id)}>
-                    {busySessionId===s.id?'Đang thu hồi…':'Thu hồi'}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>}
   </>;
 }
 
 export function QuoteDetail(){const {user,loading}=useApp();if(loading)return <LoadState loading/>;if(!user)return <Navigate to="/dang-nhap" replace/>;return <QuoteContent/>;}
 function QuoteContent(){
+  const managed = useManagement();
   const {id}=useParams(),{user,notify}=useApp(),state=useLoad('/quotes/'+id),[dialog,setDialog]=useState(null),[confirmingBid,setConfirmingBid]=useState(null),[busy,setBusy]=useState(false),[resendingEmail,setResendingEmail]=useState(false),[error,setError]=useState('');
   const studio=useLoad(user.role==='artisan'?'/studio':'/auth/me');
   const q=state.data,own=!!q&&user.role==='buyer'&&q.buyerId===user.id;
@@ -1858,7 +1849,7 @@ function QuoteContent(){
 
   return (
     <section className="wrap page">
-      <Link className="back-link" to="/workspace">← Không gian làm việc</Link>
+      <Link className="back-link" to={managed ? '/workspace?tab=quotes' : '/workspace'}>{managed ? 'Danh sách đơn hàng' : '← Không gian làm việc'}</Link>
       <PageTitle
         eyebrow="YÊU CẦU ĐẶT TRANH ĐA TÁC PHẨM"
         title={q.title}

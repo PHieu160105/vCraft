@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Plus, Trash2, X } from 'lucide-react';
+import { createPortal, PublicOnly } from './management/presentation';
+import { Plus, Trash2, X } from './management/icons';
 import { Link } from 'react-router-dom';
 import { ImageUpload, LoadState, useLoad } from './shared';
 import { findArtworkFilm } from './trace-media/artwork-films.mjs';
@@ -11,8 +11,8 @@ const eventValues = event => ({ title: event.title.trim(), date: event.date, not
 
 export function BatchPageLinks({ batchId }) {
   if (!batchId) return null;
-  return <div className="batch-landing-links"><Link className="text-link" to={'/trace/' + batchId} target="_blank" rel="noopener noreferrer" title="Mở landing page trong tab mới">Xem landing page của lô ↗</Link>
-    <a className="text-link" href={'/api/v1/trace/' + batchId + '/qr'} download={'QR-lo-' + batchId + '.png'}>Tải mã QR của lô ↓</a></div>;
+  return <div className="batch-landing-links"><Link className="text-link" to={'/trace/' + batchId} target="_blank" rel="noopener noreferrer" title="Mở landing page trong tab mới">Xem landing page của lô<PublicOnly> ↗</PublicOnly></Link>
+    <a className="text-link" href={'/api/v1/trace/' + batchId + '/qr'} download={'QR-lo-' + batchId + '.png'}>Tải mã QR của lô<PublicOnly> ↓</PublicOnly></a></div>;
 }
 
 export function BatchLandingDialog({ quote, allocation, studio, batch, initialDraft, mode = 'complete', onSubmit, onClose, onRefresh }) {
@@ -136,8 +136,8 @@ export function BatchLandingDialog({ quote, allocation, studio, batch, initialDr
         <div><span>SỐ LƯỢNG CỦA XƯỞNG</span><strong>{(batch?.quantity ?? allocation?.quantity ?? 0).toLocaleString('vi-VN')} bản</strong></div>
         {batch && <div><span>MÃ LÔ</span><strong>{batch.code}</strong></div>}
       </div>
-      {quote && <p className="muted">Thuộc yêu cầu: {quote.title}. Số lượng lấy từ phân bổ đơn hàng.</p>}
-      {ordered.length > 0 && <div className="batch-ordered-items"><strong>Tác phẩm trong lô (lấy từ đơn hàng)</strong>
+      {quote && <p className="muted">Đơn hàng: {quote.title}</p>}
+      {ordered.length > 0 && <div className="batch-ordered-items"><strong>Tác phẩm trong lô</strong>
         <ul>{ordered.map((item, index) => <li key={item.productId + ':' + index}>{item.artworkName} <span>{item.quantity.toLocaleString('vi-VN')} bản</span></li>)}</ul></div>}
       <LoadState loading={loading} error={loadError} retry={() => { custom.reload(); heritage.reload(); }} />
       <form onSubmit={submit} noValidate={drafting} onChange={() => { if (error) setError(''); }}>

@@ -1,0 +1,198 @@
+.management-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:transparent;color:var(--ink);font-size:14px;line-height:1.65}
+.management-sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:34px 22px 22px;display:flex;flex-direction:column;background:rgba(247,243,233,.92);scrollbar-width:thin}
+.management-sidebar>*{flex-shrink:0}
+.management-brand{margin:0 10px 40px;align-self:flex-start}
+.management-brand>span:last-child{font-size:29px}
+.management-identity{padding:0 12px 26px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.management-identity>span,.management-kicker{display:block;text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--muted);margin-bottom:9px}
+.management-identity strong{font-weight:500;display:block;overflow-wrap:anywhere;font-size:15px}
+.management-sidebar nav{display:grid;gap:6px}
+.management-sidebar nav a{display:flex;align-items:center;gap:10px;padding:11px 10px;border-left:2px solid transparent;color:var(--muted);font-size:14px;line-height:1.55;transition:background .15s,color .15s}
+.management-sidebar nav a svg{flex-shrink:0}
+.management-sidebar nav a>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.management-sidebar nav a:hover{color:var(--ink);background:rgba(146,60,46,.035)}
+.management-sidebar nav a.is-active{color:var(--red);background:rgba(146,60,46,.065);border-left-color:var(--red);font-weight:600}
+.management-website-group{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.management-website-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:11px 14px;border:1px solid var(--red);background:var(--red);color:var(--paper);font-size:14px;line-height:1.5;font-weight:600;transition:background .15s,border-color .15s}
+.management-website-button:hover{background:#7a2c20;border-color:#7a2c20}
+.management-sidebar-end{margin-top:auto;padding:35px 12px 0;font-size:12px;color:var(--muted)}
+.management-main{min-width:0}
+.management-topbar{height:76px;padding:0 38px;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);background:rgba(247,243,233,.92);position:relative;z-index:30}
+.management-topbar-title{display:flex;flex:1;gap:16px;align-items:center;min-width:0}
+.management-topbar-title>span{font-size:15px;color:var(--ink);font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.management-topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:20px;flex-shrink:0}
+.management-menu{border:0;background:transparent;padding:6px 0;font-size:13px;align-items:center;gap:8px;flex-shrink:0}
+.management-surface .management-topbar .logout-btn{min-width:0;padding:6px;border-radius:50%;line-height:1;align-items:center;justify-content:center}
+.management-menu{display:none}
+.management-topbar .mini-cart-dropdown{z-index:40}
+.management-content{padding:34px 38px 48px;max-width:1516px;margin:auto;min-width:0;position:relative}
+.management-page-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:28px}
+.management-page-heading h1{font-size:34px;line-height:1.3;letter-spacing:-.7px;margin:0}
+.management-page-heading .management-kicker{margin-bottom:7px;color:var(--red)}
+.management-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.management-metric{padding:22px 24px 18px;border:1px solid var(--line);position:relative;background:rgba(247,243,233,.88);display:flex;flex-direction:column;align-items:flex-start}
+.management-metric>span:first-child{font-size:14px;color:var(--muted);margin-bottom:13px}
+.management-metric>strong{font-family:var(--serif);font-weight:400;font-size:38px;line-height:1.2;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.management-metric-rule{width:24px;height:2px;background:var(--red);margin-top:20px;opacity:.8}
+.management-metric:hover{border-color:var(--red)}
+.management-chart-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:24px;margin-bottom:24px}
+.management-panel{border:1px solid var(--line);padding:24px;background:rgba(247,243,233,.9);min-width:0}
+.management-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.management-panel-heading h2{font-size:20px;letter-spacing:-.4px;line-height:1.4;margin:0}
+.management-panel-heading>span,.management-panel-heading>a{font-size:12px;color:var(--muted)}
+.management-panel-heading>a:hover{color:var(--red)}
+.management-period{display:flex;border:1px solid var(--line)}
+.management-period button{background:transparent;border:0;border-right:1px solid var(--line);padding:5px 10px;font-size:12px;white-space:nowrap}
+.management-period button:last-child{border-right:0}
+.management-period button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.management-chart-legend{display:flex;gap:12px 24px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:14px}
+.management-chart-legend>span{display:flex;align-items:center;gap:8px}
+.management-chart-legend i{display:inline-block;width:14px;height:2px}
+.management-chart-legend strong{font-size:14px;color:var(--ink);font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+.management-chart-legend .series-received{background:var(--red)}
+.management-chart-legend .series-completed{background:var(--green)}
+.management-trend-chart{display:block;width:100%;height:auto;overflow:visible;max-height:290px}
+.management-trend-chart text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.management-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5}
+.management-line{fill:none;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.management-line.series-received{stroke:var(--red)}
+.management-line.series-completed{stroke:var(--green);stroke-dasharray:5 4}
+.management-chart-empty{font-size:12px;color:var(--muted);text-align:center;margin:8px 0}
+.management-chart-data{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.management-chart-data summary{cursor:pointer;list-style:none;width:fit-content}
+.management-chart-data summary::-webkit-details-marker{display:none}
+.management-chart-data summary:hover{color:var(--red)}
+.management-data-scroll{max-height:240px;overflow:auto;margin-top:12px}
+.management-surface table{border-collapse:collapse;width:100%;font-size:14px}
+.management-surface th{color:var(--muted);font-size:12px;font-weight:500;text-align:left}
+.management-surface td,.management-surface th{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.management-status-chart{margin:0;padding:0;list-style:none;display:grid;gap:17px}
+.management-status-chart li>div:first-child{display:flex;justify-content:space-between;font-size:13px;gap:16px;margin-bottom:7px}
+.management-status-chart strong{font-variant-numeric:tabular-nums;font-weight:600}
+.management-bar-track{height:5px;background:rgba(123,119,107,.11)}
+.management-surface .management-bar{display:block;height:100%;background:var(--red)}
+.management-bar.status-in_production,.management-bar.status-ready,.management-bar.status-delivered{background:var(--green)}
+.management-bar.status-sent,.management-bar.status-accepted{background:#a28f6e}
+.management-lower-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px}
+.management-review-row{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:13px 0;font-size:14px}
+.management-review-row strong{font-weight:600;color:var(--red)}
+.management-attention-row{padding:15px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.management-attention-row>div{min-width:0}
+.management-attention-row strong{display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.management-attention-row>div>span{font-size:12px;color:var(--muted);display:block;margin-top:4px}
+.management-task-label{color:var(--muted);font-size:12px;white-space:nowrap}
+.management-task-label.is-overdue{color:var(--red)}
+.management-attention-row:hover strong,.management-review-row:hover span,.management-orders-table a:hover{color:var(--red)}
+.management-orders-table{overflow:auto}
+.management-orders-table table{min-width:360px}
+.management-orders-table th:first-child,.management-orders-table td:first-child{padding-left:0}
+.management-orders-table td:last-child,.management-orders-table th:last-child{padding-right:0}
+.management-orders-table td:first-child{width:55%}
+.management-orders-table a{font-weight:500;display:block;line-height:1.55}
+.management-orders-table small{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.management-surface .management-number{text-align:right;font-variant-numeric:tabular-nums}
+.management-empty,.management-updated{color:var(--muted);font-size:13px;margin:22px 0 0}
+.management-updated{text-align:right;font-size:12px}
+.management-error{padding:24px;border:1px solid var(--line);color:var(--red)}
+.management-loading{padding:64px 0;text-align:center;color:var(--muted)}
+.management-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Existing management screens retain their components and behavior. */
+.management-surface .workspace-content{min-width:0}
+.management-surface .page-title{margin:0 0 28px;align-items:center;gap:18px;flex-wrap:wrap}
+.management-surface .page-title h1{font-size:32px;line-height:1.35;letter-spacing:-.65px;margin:0}
+.management-surface .page-title .eyebrow,.management-surface .page-title p{display:none}
+.management-surface .wrap.page{max-width:none;padding:0;margin:0;background:transparent}
+.management-surface .back-link{font-size:13px;margin:0 0 20px;display:inline-block;color:var(--muted)}
+.management-surface .panel{padding:24px;border:1px solid var(--line);border-radius:0;box-shadow:none;background:rgba(247,243,233,.9)}
+.management-surface .panel h2{font-size:21px;line-height:1.4;letter-spacing:-.4px}
+.management-surface .btn{font-size:14px;border-radius:0;min-height:40px;line-height:1.5;gap:8px}
+.management-surface .btn.small{font-size:13px;padding:9px 14px;min-height:36px}
+.management-surface .text-link{font-size:13px;line-height:1.6}
+.management-surface .table-toolbar{margin:0 0 20px;gap:12px;flex-wrap:wrap}
+.management-surface .stats-grid{gap:16px;margin-bottom:24px}
+.management-surface .stats-grid>div{border:1px solid var(--line);padding:18px 20px;background:rgba(247,243,233,.9)}
+.management-surface .stats-grid strong{font-size:29px;font-weight:400;line-height:1.4}
+.management-surface .stats-grid span{font-size:13px}
+.management-surface input:not([type=checkbox]):not([type=radio]),.management-surface select,.management-surface textarea{font-size:14px;border-radius:0;line-height:1.6;max-width:100%}
+.management-surface label{font-size:14px;line-height:1.6}
+.management-surface .form-grid{gap:20px}
+.management-surface .checks{gap:12px 20px}
+.management-surface .form-grid label>span{margin-bottom:7px}
+.management-surface .quote-row{padding:20px 22px;gap:20px;border-radius:0;align-items:center}
+.management-surface .quote-row h3{font-family:var(--serif);font-size:18px;line-height:1.5;margin:7px 0}
+.management-surface .quote-row p{font-size:13px;line-height:1.65;margin-bottom:0}
+.management-surface .quote-row>div:last-child{font-size:13px;white-space:nowrap}
+.management-surface .quote-list{gap:12px}
+.management-surface .badge{font-size:12px;line-height:1.5;letter-spacing:0;border-radius:0;white-space:nowrap}
+.management-surface .manage-card{padding:20px;gap:20px;border-radius:0;align-items:center}
+.management-surface .manage-card h3{font-size:18px;line-height:1.5}
+.management-surface .manage-actions{gap:10px;flex-wrap:wrap}
+.management-surface .artworks-header{margin-bottom:28px;padding-bottom:0}
+.management-surface .artworks-header .eyebrow{display:none}
+.management-surface .artworks-page-title{font-size:32px;line-height:1.35;letter-spacing:-.65px;margin:0}
+.management-surface .artworks-header-top{gap:20px;flex-wrap:wrap;align-items:center}
+.management-surface .toolbar-search-wrap input{padding-left:14px}
+.management-surface .heritage-admin-toolbar{gap:12px;flex-wrap:wrap}
+.management-surface .heritage-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.management-surface .heritage-admin-card{min-width:0}
+.management-surface .admin-studios{grid-auto-rows:1fr;align-items:stretch}
+.management-surface .admin-studio-card{display:flex;flex-direction:column;min-width:0}
+.management-surface .admin-studio-card>.badge{align-self:flex-start}
+.management-surface .admin-studio-story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.65;height:4.95em;flex-shrink:0}
+.management-surface .admin-studio-card>.thumbnails{flex-wrap:nowrap;overflow-x:auto;min-height:68px;padding-bottom:6px}
+.management-surface .admin-studio-card>.thumbnails>a{flex:0 0 68px;overflow:hidden}
+.management-surface .admin-studio-card>.button-row{margin-top:auto;padding-top:20px}
+.management-surface .compact-stats-row{gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.management-surface .compact-stat-card{border-radius:0;box-shadow:none;font-size:13px}
+.management-surface .account-hero-card{padding:22px}
+.management-surface .account-hero-card h2{font-size:25px}
+.management-surface .account-sections-grid{gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.management-surface .account-sections-grid>.panel,.management-surface .account-form-grid>label{min-width:0}
+.management-surface .account-form-grid input,.management-surface .account-form-grid textarea{min-width:0;width:100%}
+@media(max-width:760px){
+  .management-surface .account-sections-grid,.management-surface .account-form-grid{grid-template-columns:minmax(0,1fr)}
+  .management-surface .account-form-grid .wide{grid-column:1/-1}
+  .management-surface .heritage-admin-grid{grid-template-columns:minmax(0,1fr)}
+}
+.management-surface .quote-detail-grid{grid-template-columns:minmax(0,1fr) 260px;gap:24px}
+.management-surface .quote-detail-grid>div,.management-surface .quote-info-col{min-width:0}
+.management-surface .quote-detail-grid .panel{margin-bottom:24px}
+.management-surface .quote-items-table-wrap{overflow:auto}
+.management-surface .status-steps{margin-bottom:26px}
+.management-surface .history-panel{align-self:start}
+.management-surface .history-panel .eyebrow,.management-surface .history-panel>p.muted{display:none}
+.management-surface .history-item{padding-bottom:20px}
+.management-surface .pagination-shell{margin-top:24px;gap:14px;flex-wrap:wrap}
+.management-surface .page-nav-btn{width:auto;min-width:44px;padding:6px 12px;font-size:13px}
+.management-surface .page-num-btn{font-size:13px}
+.management-surface .icon-btn{font-size:13px;min-width:44px;line-height:1.5;padding:7px 10px;justify-content:center}
+.management-surface .empty{padding:36px 20px}
+.management-surface .empty-mark{display:none}
+.management-surface .empty h3{font-size:18px}
+.management-surface .sp-owner-photos>p,.management-surface .sp-photo-save-note,.management-surface .batch-film-hint,.management-surface .production-journal>p{display:none}
+.management-portal .batch-landing-intro,.management-surface .account-sections-grid .panel>p.muted{display:none}
+.management-surface .sp-owner-section-head h3{font-size:21px}
+.management-surface .sp-photo-remove{width:auto;height:auto;padding:4px 8px;font-size:12px}
+.management-surface .sp-owner-actions{gap:14px}
+.management-surface .sp-photo-edit-controls button{font-size:12px}
+.management-surface .upload-previews button{width:auto;height:auto;padding:3px 7px;font-size:12px;line-height:1.5}
+.management-portal .modal{padding:28px;max-height:calc(100dvh - 40px);border-radius:0;box-shadow:0 12px 40px rgba(48,45,37,.12)}
+.management-portal .modal-head{align-items:center;gap:20px;margin-bottom:24px}
+.management-portal .modal-head h2{font-size:24px;line-height:1.4}
+.management-portal .modal-head .eyebrow{display:none}
+.management-portal .modal-actions{gap:12px;flex-wrap:wrap}
+.management-surface :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.management-surface .management-action-label{font:inherit;white-space:nowrap}
+@media(min-width:1600px){.management-content{padding-top:42px}.management-metrics{gap:24px}.management-metric{padding:26px 28px 22px}}
+@media(max-width:1200px){.management-shell{grid-template-columns:232px minmax(0,1fr)}.management-content{padding:28px 24px 40px}.management-topbar{padding:0 24px}.management-topbar-actions{gap:15px}.management-metric{padding:18px}.management-chart-grid{grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr);gap:18px}.management-panel{padding:20px}.management-lower-grid{grid-template-columns:1fr}.management-surface .quote-detail-grid{grid-template-columns:minmax(0,1fr)}.management-surface .history-panel{width:100%}}
+@media(max-width:1000px){.management-chart-grid{grid-template-columns:1fr}.management-status-chart{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}.management-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.management-shell{display:block}.management-sidebar{display:none;position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:24px}.management-sidebar.is-open{display:flex}.management-brand{margin-bottom:24px}.management-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.management-sidebar-end{display:none}.management-identity{padding-bottom:14px;margin-bottom:14px}.management-menu{display:inline-flex;color:var(--red)}.management-topbar{height:auto;min-height:68px;padding:15px 22px;flex-wrap:wrap;gap:10px}.management-topbar-title>span{font-size:13px}.management-topbar-actions{gap:16px}.management-content{padding:26px 22px 36px}.management-page-heading h1,.management-surface .page-title h1{font-size:29px}.management-chart-grid,.management-lower-grid{gap:18px}.management-surface .panel{padding:20px}.management-surface .quote-row{padding:18px;flex-wrap:wrap}.management-surface .quote-row>div:last-child{width:100%;text-align:left}.management-surface .quote-info-section{grid-template-columns:1fr}.management-surface .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-surface .manage-card{flex-wrap:wrap}.management-surface .manage-card>div{min-width:0}.management-surface .manage-card>div:last-child{flex-wrap:wrap}.management-portal .modal{padding:20px}.management-portal .modal-head h2{font-size:22px}.management-surface .form-grid{grid-template-columns:1fr}.management-surface .form-grid .wide{grid-column:auto}.management-attention-row{flex-wrap:wrap}.management-attention-row>div{width:100%}}
+@media(max-width:420px){.management-content{padding-left:16px;padding-right:16px}.management-topbar{padding-left:16px;padding-right:16px}.management-metrics{gap:12px}.management-metric{padding:16px 14px}.management-metric>span:first-child{font-size:13px}.management-metric>strong{font-size:32px}.management-panel{padding:18px}.management-status-chart{grid-template-columns:1fr}.management-topbar-actions{gap:13px}.management-chart-legend{gap:8px}.management-period button{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.management-surface *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:760px){
+  .management-topbar .nav-cart-shell{position:static}
+  .management-topbar .mini-cart-dropdown{top:calc(100% + 8px);right:12px;width:min(360px,calc(100% - 24px))}
+}
+@media(max-width:420px){.management-shell--buyer .management-menu span{display:none}}
+
+@media(max-width:480px){.management-sidebar nav{grid-template-columns:minmax(0,1fr)}}

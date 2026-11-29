@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   HashRouter,
@@ -15,7 +15,6 @@ import {
   ArrowUpRight,
   LogOut,
   UserRound,
-  ShoppingCart,
 } from 'lucide-react';
 import { AppProvider, useApp, CartProvider, useCart } from './shared';
 import {
@@ -34,26 +33,20 @@ import {
 } from './public';
 import { Dashboard, QuoteDetail } from './workspace';
 import { NotificationBell } from './NotificationBell';
+import { HeaderCart } from './HeaderCart';
+import { ManagementShell } from './management/ManagementShell';
 import './fonts.css';
 import './style.css';
 import './motion.css';
 
 function Layout() {
-  const { user, logout } = useApp();
-  const {
-    cart,
-    cartCount,
-    isMiniCartOpen,
-    toggleMiniCart,
-    closeMiniCart,
-    openCart,
-  } = useCart();
+  const { user, loading, logout } = useApp();
+  const { isMiniCartOpen, closeMiniCart } = useCart();
   const [menu, setMenu] = useState(false);
   const location = useLocation(),
     navigate = useNavigate();
   const isAuthPage =
     location.pathname === '/dang-nhap' || location.pathname === '/dang-ky';
-  const cartShellRef = useRef(null);
 
   useEffect(() => {
     setMenu(false);
@@ -61,15 +54,14 @@ function Layout() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  useEffect(() => {
-    const handleOutside = (e) => {
-      if (cartShellRef.current && !cartShellRef.current.contains(e.target)) {
-        closeMiniCart();
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, [closeMiniCart]);
+  const managementRoute = location.pathname === '/workspace' || /^\/quotes\/[^/]+$/.test(location.pathname);
+  if (managementRoute && loading) return <main className="management-loading" role="status">Đang tải tài khoản…</main>;
+  if (managementRoute && ['admin', 'artisan', 'buyer'].includes(user?.role)) {
+    return <ManagementShell><Routes>
+      <Route path="/workspace" element={<Dashboard />} />
+      <Route path="/quotes/:id" element={<QuoteDetail />} />
+    </Routes></ManagementShell>;
+  }
 
   return (
     <>
@@ -101,118 +93,7 @@ function Layout() {
             <NavLink to="/tin-tuc">Chuyện làng</NavLink>
           </nav>
           <div className="nav-actions">
-            <div className="nav-cart-shell" ref={cartShellRef}>
-              <button
-                type="button"
-                className="nav-cart-btn"
-                title="Giỏ hàng tác phẩm"
-                aria-label="Giỏ hàng tác phẩm"
-                onClick={toggleMiniCart}
-              >
-                <ShoppingCart size={20} />
-                {cartCount > 0 && (
-                  <span className="nav-cart-badge">{cartCount}</span>
-                )}
-              </button>
-
-              {isMiniCartOpen && (
-                <div
-                  className="mini-cart-dropdown"
-                  role="dialog"
-                  aria-label="Xem nhanh giỏ hàng"
-                >
-                  <div className="mini-cart-header">
-                    <h4>Giỏ tác phẩm</h4>
-                    <span className="mini-cart-count">
-                      {cart?.items?.length || 0} tác phẩm
-                    </span>
-                  </div>
-
-                  {!user ? (
-                    <div className="mini-cart-empty">
-                      <p>Vui lòng đăng nhập để xem và quản lý giỏ hàng</p>
-                      <Link
-                        to="/dang-nhap"
-                        className="btn small full"
-                        onClick={closeMiniCart}
-                      >
-                        Đăng nhập ngay
-                      </Link>
-                    </div>
-                  ) : !cart?.items?.length ? (
-                    <div className="mini-cart-empty">
-                      <div className="mini-cart-empty-icon">
-                        <ShoppingCart size={26} strokeWidth={1.3} />
-                      </div>
-                      <p>Chưa có tác phẩm nào trong giỏ</p>
-                      <Link
-                        to="/tranh"
-                        className="btn outline small full"
-                        onClick={closeMiniCart}
-                      >
-                        Khám phá bộ sưu tập
-                      </Link>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="mini-cart-list">
-                        {cart.items.slice(0, 3).map((item) => (
-                          <Link
-                            key={item.productId}
-                            to={'/tranh/' + item.productId}
-                            onClick={closeMiniCart}
-                            className="mini-cart-item mini-cart-item-link"
-                            title="Xem chi tiết tác phẩm"
-                          >
-                            <img
-                              src={item.image || '/art/in-tranh.jpg'}
-                              alt={item.artworkName}
-                            />
-                            <div className="mini-cart-info">
-                              <h5>{item.artworkName}</h5>
-                              <div className="mini-cart-meta">
-                                <span>{item.quantity} bản</span>
-                                {item.type === 'custom' ? (
-                                  <span className="mini-custom-tag">
-                                    Độc bản
-                                  </span>
-                                ) : (
-                                  <span>{item.category}</span>
-                                )}
-                              </div>
-                            </div>
-                          </Link>
-                        ))}
-                        {cart.items.length > 3 && (
-                          <div className="mini-cart-more">
-                            và {cart.items.length - 3} tác phẩm khác…
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mini-cart-footer">
-                        <div className="mini-cart-summary">
-                          <span>Tổng cộng</span>
-                          <strong>
-                            {cart.totalItems} tác phẩm · {cart.totalQuantity} bản in
-                          </strong>
-                        </div>
-                        <button
-                          type="button"
-                          className="btn full mini-cart-action-btn"
-                          onClick={() => {
-                            closeMiniCart();
-                            openCart();
-                          }}
-                        >
-                          Xem giỏ hàng & Đặt lô
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+            <HeaderCart />
 
             {user && ['buyer', 'artisan'].includes(user.role) && <NotificationBell key={user.id} user={user} onOpen={closeMiniCart} closeSignal={isMiniCartOpen} />}
             <div className="nav-user">

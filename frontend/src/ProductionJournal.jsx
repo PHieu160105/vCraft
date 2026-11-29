@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, Check, Edit3 } from 'lucide-react';
+import { BookOpen, Check, Edit3 } from './management/icons';
 import { api, date } from './shared';
 import { BatchLandingDialog } from './BatchLandingDialog';
 import './production-journal.css';

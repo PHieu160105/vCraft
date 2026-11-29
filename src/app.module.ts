@@ -12,6 +12,7 @@ import { NewsModule } from "./modules/news/news.module";
 import { QuotesModule } from "./modules/quotes/quotes.module";
 import { CartModule } from "./modules/cart/cart.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { DashboardModule } from "./modules/dashboard/dashboard.module";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
@@ -21,6 +22,7 @@ import { NotificationsModule } from "./modules/notifications/notifications.modul
     QuotesModule,
     CartModule,
     NotificationsModule,
+    DashboardModule,
     BatchesModule,
     MailModule,
     NewsModule,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from './management/presentation';
 import { Link } from 'react-router-dom';
-import { Camera, Check, ChevronLeft, ChevronRight, Edit3, Eye, ImagePlus, MapPin, ShieldCheck, Star, Upload, X } from 'lucide-react';
+import { Camera, Check, ChevronLeft, ChevronRight, Edit3, Eye, ImagePlus, MapPin, ShieldCheck, Star, Upload, X } from './management/icons';
 import { api, CATEGORIES, ImageUpload, LoadState, PageTitle, useApp, useLoad } from './shared';
 import { LocationPicker } from './maps/LocationPicker';
 import { WorkshopImage } from './workshops/profile-media';
@@ -68,7 +68,7 @@ function StudioPhotos({ images, onChange, onBusyChange, disabled }) {
     <div className="sp-photo-manager-note"><Camera size={19} /><p>Tối đa <strong>{PHOTO_LIMIT} ảnh</strong>. Chọn ảnh bìa thể hiện rõ không gian của xưởng; các ảnh còn lại xuất hiện trong thư viện ảnh công khai.</p><strong>{images.length}/{PHOTO_LIMIT}</strong></div>
     {images.length > 0 && <ol className="sp-photo-edit-grid">{images.map((src, index) => <li key={src + index}>
       <div className="sp-photo-edit-image"><WorkshopImage src={src} alt={`Ảnh hồ sơ ${index + 1}`} />{index === 0 && <span className="sp-photo-cover-tag"><Star size={12} /> Ảnh bìa</span>}
-        <button className="sp-photo-remove" type="button" disabled={locked} aria-label={`Xóa ảnh xưởng ${index + 1}`} onClick={() => onChange(images.filter((_, i) => i !== index))}><X size={16} /></button></div>
+        <button className="sp-photo-remove" type="button" disabled={locked} aria-label={`Xóa ảnh xưởng ${index + 1}`} onClick={() => onChange(images.filter((_, i) => i !== index))}><X size={16} managementLabel="Xóa" /></button></div>
       <div className="sp-photo-edit-controls"><button type="button" className="sp-set-cover" disabled={locked || index === 0} onClick={() => move(index, 0)} aria-label={index === 0 ? `Ảnh ${index + 1} đang là ảnh bìa` : `Đặt ảnh ${index + 1} làm ảnh bìa`}>{index === 0 ? <Check size={14} /> : <Star size={14} />}{index === 0 ? 'Ảnh bìa' : 'Đặt làm bìa'}</button>
         <button type="button" disabled={locked || index === 0} onClick={() => move(index, index - 1)} aria-label={`Chuyển ảnh ${index + 1} lên trước`}><ChevronLeft size={17} /></button>
         <button type="button" disabled={locked || index === images.length - 1} onClick={() => move(index, index + 1)} aria-label={`Chuyển ảnh ${index + 1} ra sau`}><ChevronRight size={17} /></button></div>

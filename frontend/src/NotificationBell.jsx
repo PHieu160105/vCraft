@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal } from './management/presentation';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Bell, Check, CheckCheck, CheckCircle2, ClipboardList, Download, LoaderCircle, Megaphone, QrCode, RefreshCw, X } from 'lucide-react';
+import { ArrowUpRight, Bell, Check, CheckCheck, CheckCircle2, ClipboardList, Download, LoaderCircle, Megaphone, QrCode, RefreshCw, X } from './management/icons';
 import { api } from './shared';
 import './notifications.css';
 
@@ -118,7 +118,7 @@ export function NotificationBell({ user, onOpen, closeSignal }) {
       {error && <div className="notification-error" role="alert"><span>{error}</span><button type="button" onClick={() => load()}><RefreshCw size={14} /> Thử lại</button></div>}
       <div className="notification-list" aria-busy={loading}>
         {loading && !items.length && <div className="notification-empty" role="status"><LoaderCircle className="spin" size={23} /><p>Đang tải thông báo…</p></div>}
-        {!loading && !error && !items.length && <div className="notification-empty"><Bell size={27} strokeWidth={1.2} /><h3>{filter === 'unread' ? 'Bạn đã đọc hết thông báo' : 'Chưa có thông báo'}</h3><p>Tiến độ đơn hàng và tin từ BQL sẽ xuất hiện tại đây.</p></div>}
+        {!loading && !error && !items.length && <div className="notification-empty"><Bell size={27} strokeWidth={1.2} managementLabel={null} /><h3>{filter === 'unread' ? 'Bạn đã đọc hết thông báo' : 'Chưa có thông báo'}</h3><p>Tiến độ đơn hàng và tin từ BQL sẽ xuất hiện tại đây.</p></div>}
         {items.map(item => <NotificationItem key={item.key} item={item} onRead={() => markRead(item)} onNavigate={() => navigate(item)} />)}
         {hasMore && <button type="button" className="notification-more" disabled={loading} onClick={() => load(currentPage.current + 1)}>{loading ? 'Đang tải…' : 'Xem thông báo trước'}</button>}
       </div>
@@ -133,7 +133,7 @@ function NotificationItem({ item, onRead, onNavigate }) {
   return <article className={`notification-entry${item.readAt ? '' : ' is-unread'}`}>
     <span className={`notification-icon notification-icon-${item.type}`}><Icon size={18} strokeWidth={1.6} /></span>
     <div className="notification-content"><div className="notification-title"><Link to={item.path} onClick={onNavigate}>{item.title}</Link>
-      {!item.readAt && <button type="button" className="notification-mark-read" aria-label={`Đánh dấu đã đọc: ${item.title}`} title="Đánh dấu đã đọc" onClick={onRead}><Check size={14} /></button>}</div>
+      {!item.readAt && <button type="button" className="notification-mark-read" aria-label={`Đánh dấu đã đọc: ${item.title}`} title="Đánh dấu đã đọc" onClick={onRead}><Check size={14} managementLabel="Đã đọc" /></button>}</div>
       <p>{item.message}</p>
       <div className="notification-meta">{item.workshopName && <span>{item.workshopName}</span>}<time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString('vi-VN')}>{timeLabel(item.createdAt)}</time></div>
       <div className="notification-actions"><Link to={item.path} onClick={onNavigate}>{item.type === 'announcement' ? 'Đọc thông báo' : 'Xem đơn'} <ArrowUpRight size={12} /></Link>
