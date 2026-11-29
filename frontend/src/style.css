@@ -3806,9 +3806,6 @@ body:has(.hero) .credits{font-size:13.5px}
 }
 
 .catalog-filter-bar{
-  position:sticky;
-  top:10px;
-  z-index:20;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -3964,7 +3961,7 @@ body:has(.hero) .credits{font-size:13.5px}
 .catalog-search-clear:hover{color:var(--red);background:rgba(146,60,46,.08)}
 
 @media(max-width:1100px){
-  .catalog-filter-bar{flex-wrap:wrap;gap:10px;padding:10px 14px;top:6px}
+  .catalog-filter-bar{flex-wrap:wrap;gap:10px;padding:10px 14px}
   .catalog-controls-group{width:100%;justify-content:space-between;flex-wrap:wrap}
 }
 @media(max-width:640px){
