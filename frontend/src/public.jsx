@@ -140,20 +140,16 @@ const OAUTH_ERRORS={
   oauth_failed:'Không thể đăng nhập bằng Google lúc này. Vui lòng thử lại.',
 };
 export function AuthCallback(){
-  const {refreshSession,notify}=useApp(),navigate=useNavigate();
+  const {user,loading,notify}=useApp(),navigate=useNavigate();
   useEffect(()=>{
-    let active=true;
-    refreshSession().then(data=>{
-      if(!active)return;
-      if(data?.user){
-        notify('Đăng nhập bằng Google thành công');
-        navigate('/',{replace:true});
-      }else{
-        navigate('/dang-nhap?oauthError=oauth_failed',{replace:true});
-      }
-    });
-    return ()=>{active=false;};
-  },[]);
+    if(loading)return;
+    if(user){
+      notify('Đăng nhập bằng Google thành công');
+      navigate('/',{replace:true});
+    }else{
+      navigate('/dang-nhap?oauthError=oauth_failed',{replace:true});
+    }
+  },[loading,user,navigate]);
   return <section className="wrap page"><LoadState loading/></section>;
 }
 export function Login({initialRegister=false}){

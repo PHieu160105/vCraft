@@ -3,31 +3,14 @@ import { createPortal, useManagement } from './management/presentation';
 import {Link,useNavigate} from 'react-router-dom';
 import {X,Upload,ArrowUpRight,LoaderCircle,ChevronLeft,ChevronRight,ShoppingCart,Trash2,Plus,Minus,Check,ShieldCheck,AlertCircle} from './management/icons';
 import { LocationPicker } from './maps/LocationPicker';
+import { getAccessToken, setAccessToken, onAuthExpired, silentRefresh, notifyAuthExpired } from './lib/auth-session.mjs';
+export { getAccessToken, setAccessToken, onAuthExpired, silentRefresh } from './lib/auth-session.mjs';
 export const CATEGORIES=['Chúc tụng','Sinh hoạt','Lịch sử & dân gian','Tứ quý'];
 export const STATUS={draft:'Bản nháp',sent:'Đã gửi tới xưởng',bidding:'Đang nhận chào giá',accepted:'Đã chấp nhận',in_production:'Đang sản xuất',delivered:'Đã giao hàng',ready:'Sẵn sàng giao'};
 export const money=v=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(v||0);
 export const date=v=>v?new Date(v).toLocaleDateString('vi-VN'):'';
-let accessToken=null;
-let refreshInFlight=null;
-const authExpiredListeners=new Set();
-export function setAccessToken(t){accessToken=t||null;}
-export function getAccessToken(){return accessToken;}
-export function onAuthExpired(cb){authExpiredListeners.add(cb);return ()=>authExpiredListeners.delete(cb);}
-export async function silentRefresh(){
-  if(!refreshInFlight){
-    refreshInFlight=fetch('/api/v1/auth/refresh',{method:'POST',credentials:'include'})
-      .then(async res=>{
-        if(!res.ok){accessToken=null;return null;}
-        const data=await res.json().catch(()=>null);
-        accessToken=data?.token||null;
-        return data;
-      })
-      .catch(()=>{accessToken=null;return null;})
-      .finally(()=>{refreshInFlight=null;});
-  }
-  return refreshInFlight;
-}
 export async function api(url,options={}){
+  const accessToken=getAccessToken();
   const headers={...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(accessToken?{Authorization:'Bearer '+accessToken}:{}),...options.headers};
   const res=await fetch('/api/v1'+url,{...options,credentials:'include',headers,body:options.body&&!(options.body instanceof FormData)?JSON.stringify(options.body):options.body});
   if(res.status===401&&!options._retried&&!/^\/auth\/(login|register|refresh|logout)/.test(url)){
@@ -35,7 +18,7 @@ export async function api(url,options={}){
     if(refreshed?.token){
       return api(url,{...options,_retried:true});
     }
-    authExpiredListeners.forEach(cb=>cb());
+    notifyAuthExpired();
   }
   let data;try{data=await res.json();}catch{data={message:'Không thể đọc phản hồi từ máy chủ'};}
   if(!res.ok)throw new Error(Array.isArray(data.message)?data.message.join(', '):data.message||'Không thể thực hiện thao tác');
