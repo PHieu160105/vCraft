@@ -266,6 +266,17 @@ Câu chuyện của chương mới.
 
 Tối đa 10.000 ký tự. Sách tự tạo mục lục, số trang và chia đoạn để đọc; văn bản thường vẫn hiển thị được trong sách. Chọn **Lưu hồ sơ xưởng** để công khai thay đổi.
 
+### 3.3.3. Kéo thanh trượt khám phá các lớp in trên landing page
+
+Mở một landing page lô tranh đã công khai, chọn **Khám phá các lớp in** ở đầu trang. Phần **Từng lớp màu. Một bức tranh.** nằm giữa câu chuyện lô và nhật ký sản xuất:
+
+- Kéo thanh trượt từ nền giấy đến bản in hoàn chỉnh, hoặc chọn trực tiếp một lớp màu.
+- **Xem in tự động** chạy một lượt; có thể tạm dừng, tiếp tục hoặc in lại từ đầu.
+- Tự dừng khi rời vùng xem, ẩn tab hoặc tạm dừng chuyển động của trang. Khi thiết bị yêu cầu giảm chuyển động, thanh trượt và các nút chọn màu vẫn hoạt động.
+- Phần mô phỏng dùng ảnh bìa của lô đang xem, không cần nhập thêm dữ liệu, API key hay chạy seed. Tranh ít màu chỉ hiển thị những lớp có trong ảnh. Nút **Thử tải lại** xuất hiện nếu chưa tải được ảnh.
+
+Đây là mô phỏng tách mảng màu từ ảnh ở trình duyệt; thứ tự hiển thị mang tính minh họa. Nhật ký xưởng vẫn là phần thông tin sản xuất được lưu theo lô.
+
 ### 3.4. Thử luồng báo giá mẫu
 
 1. Đăng nhập `buyer@vcraft.local`, vào không gian làm việc, mở **Bộ tranh quà tặng văn hóa · đơn demo**.

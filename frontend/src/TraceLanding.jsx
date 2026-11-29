@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpRight, ImageOff, Pause, Play, RotateCcw } from 'lucide-react';
 import { ArtworkFilm } from './trace-media/ArtworkFilm';
+import { PrintLayers } from './trace-media/PrintLayers';
 import { getWorkshopStoryExcerpt } from './workshops/story-book.mjs';
 import './trace-landing.css';
 
@@ -191,7 +192,7 @@ function TraceStory({ batch }) {
           <div className="trace-edition"><span /> HỒ SƠ LÔ TRANH <b>{batch.code}</b></div>
           <h1><span className="trace-title-line">Trước khi</span><span className="trace-title-line"><em>thành tranh.</em></span></h1>
           <p className="trace-hero-description">Có một hành trình nằm sau mỗi nét in.<br />Mời bạn đi từ dấu tay người thợ đến<br className="trace-desktop-break" /> câu chuyện của <strong>{product.name || 'bức tranh'}</strong>.</p>
-          <button className="trace-button trace-button-light" type="button" onClick={() => goTo('trace-story')}>Mở câu chuyện <span className="trace-button-icon"><ArrowDown size={17} /></span></button>
+          <div className="trace-hero-actions"><button className="trace-button trace-button-light" type="button" onClick={() => goTo('trace-story')}>Mở câu chuyện <span className="trace-button-icon"><ArrowDown size={17} /></span></button><button type="button" className="trace-layer-shortcut" onClick={() => goTo('trace-print-layers')}>Khám phá các lớp in</button></div>
           <div className="trace-hero-footnote"><span className="trace-footnote-line" />{isDemo ? 'Bản ghi minh họa · Dữ liệu từ xưởng' : 'Nhật ký do xưởng cung cấp'}</div>
         </div>
 
@@ -239,6 +240,8 @@ function TraceStory({ batch }) {
       </div>
       <FolkFlower className="trace-story-flower" />
     </section>
+
+    <PrintLayers product={product} motion={motion} />
 
     <section className="trace-process" id="trace-process" aria-labelledby="trace-process-title">
       <div className="trace-shell">
