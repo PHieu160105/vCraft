@@ -62,6 +62,22 @@ export class NotificationsService {
   // Notifications come from committed history, so failed/stale order writes cannot emit alerts.
   // The only extra storage is a recipient-scoped receipt; existing orders work without a migration.
   private async feed(actor: Actor): Promise<any[]> {
+    // Resolve legacy events before visibility checks, pagination and read receipts.
+    // Explicit event types (including log_only) always take precedence. Missing
+    // production types are recognized only from the historical action messages;
+    // an arbitrary in_production history entry is not a production start.
+    const legacyEventType = { $switch: { branches: [
+      ...Object.entries({ sent: "quote_sent", bidding: "bid_received", accepted: "quote_accepted", delivered: "order_delivered" })
+        .map(([status, type]) => ({ case: { $eq: ["$history.status", status] }, then: type })),
+      { case: { $and: [
+        { $eq: ["$history.status", "in_production"] },
+        { $regexMatch: { input: { $ifNull: ["$history.note", ""] }, regex: /^Xưởng (?:đã )?bắt đầu sản xuất(?:\s|$)/i } },
+      ] }, then: "production_started" },
+      { case: { $and: [
+        { $eq: ["$history.status", "in_production"] },
+        { $regexMatch: { input: { $ifNull: ["$history.note", ""] }, regex: /^Xưởng (?:đã )?hoàn thành phần việc(?:\s|$)/i } },
+      ] }, then: "batch_completed" },
+    ], default: null } };
     let filter: any = { _id: { $in: [] } };
     let eventFilter: any = { "history.status": { $in: ["sent", "bidding", "accepted", "in_production", "delivered"] } };
     if (actor.role === "buyer") {
@@ -69,7 +85,7 @@ export class NotificationsService {
       eventFilter = {
         $or: [
           { "history.status": { $in: ["sent", "bidding", "accepted", "delivered"] } },
-          { "history.status": "in_production", "history.eventType": { $in: ["production_started", "batch_completed"] } },
+          { "history.status": "in_production", notificationEventType: { $in: ["production_started", "batch_completed"] } },
         ],
       };
     }
@@ -84,7 +100,7 @@ export class NotificationsService {
           { "history.status": "sent" },
           { "history.status": "bidding", "history.actor": actor.id },
           { "history.status": "accepted", $or: [{ "allocations.workshopId": studioId }, { "bids.workshopId": studioId }] },
-          { "history.status": "in_production", "history.actor": actor.id, "allocations.workshopId": studioId, "history.eventType": { $in: ["production_started", "batch_completed"] } },
+          { "history.status": "in_production", "history.actor": actor.id, "allocations.workshopId": studioId, notificationEventType: { $in: ["production_started", "batch_completed"] } },
           { "history.status": "delivered", "allocations.workshopId": studioId,
             $or: [{ $expr: { $eq: ["$history.actor", "$buyerId"] } }, { "history.actor": actor.id }] },
         ] };
@@ -93,12 +109,17 @@ export class NotificationsService {
     return [
       { $match: filter },
       { $unwind: { path: "$history", includeArrayIndex: "eventIndex" } },
+      { $set: { notificationEventType: { $cond: [
+        { $eq: [{ $ifNull: ["$history.eventType", ""] }, ""] },
+        legacyEventType,
+        "$history.eventType",
+      ] } } },
       { $match: eventFilter },
       { $project: {
         _id: 0, key: { $concat: ["order:", { $toString: "$_id" }, ":", { $toString: "$eventIndex" }] },
         source: { $literal: "order" }, quoteId: { $toString: "$_id" }, quoteTitle: "$title",
         at: { $ifNull: ["$history.at", "$updatedAt"] }, status: "$history.status", actorId: "$history.actor",
-        eventType: "$history.eventType", batchId: "$history.batchId", workshopId: "$history.workshopId", note: "$history.note",
+        eventType: "$notificationEventType", batchId: "$history.batchId", workshopId: "$history.workshopId", note: "$history.note",
         allocations: { $map: { input: "$allocations", as: "a", in: { workshopId: "$$a.workshopId", batchId: "$$a.batchId", status: "$$a.status" } } },
       } },
       { $unionWith: { coll: this.bulletins.collection.name, pipeline: [
@@ -137,10 +158,7 @@ export class NotificationsService {
 
     const normalized = items.map(item => {
       if (item.source === "announcement") return { ...item, type: "announcement" };
-      const inferred = item.status === "in_production"
-        ? (/hoàn thành/i.test(item.note || "") ? "batch_completed" : "production_started")
-        : ({ sent: "quote_sent", bidding: "bid_received", accepted: "quote_accepted", delivered: "order_delivered" } as Record<string, string>)[item.status];
-      const eventType = item.eventType || inferred;
+      const eventType = item.eventType;
       const studio = ownerMap.get(item.actorId);
       const allocation = item.allocations?.find((entry: any) => entry.workshopId === (item.workshopId || String(studio?._id)));
       return { ...item, eventType, workshopName: studio?.name,

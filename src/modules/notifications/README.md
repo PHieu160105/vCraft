@@ -16,6 +16,8 @@ Thông báo hoàn thành lô có **Xem đơn**, **Landing page** (tab mới), **
 
 Nguồn thông báo là nhật ký đã lưu của `Quotation` và các `Bulletin` đang công khai. Không gửi thông báo trước khi cập nhật trạng thái thành công; không cần tạo lại hay sửa các đơn cũ. Các cập nhật sản xuất mới lưu thêm `eventType`, `workshopId`, `batchId` vào lịch sử; dữ liệu cũ được nhận diện từ trạng thái và mốc hoàn thành.
 
+Loại sự kiện được chuẩn hóa trong truy vấn trước khi lọc quyền xem, phân trang và tính số chưa đọc. `eventType` đã lưu luôn được ưu tiên, kể cả `log_only`. Với bản ghi thiếu loại sự kiện (không có trường, `null` hoặc chuỗi rỗng), các mốc sản xuất cũ chỉ được nhận diện từ thông điệp bắt đầu hoặc hoàn thành phần việc do hệ thống ghi; cập nhật tiến độ hoặc nhật ký không rõ loại không được suy thành thông báo bắt đầu sản xuất. Danh sách, đọc từng tin và đọc tất cả dùng chung quy tắc này. Khóa vẫn dựa trên chỉ số lịch sử, nên trạng thái đã đọc được giữ nguyên; không ghi lại dữ liệu lịch sử khi đọc thông báo.
+
 Collection `notificationreads` lưu `recipientId`, khóa thông báo và `readAt`, với khóa duy nhất `(recipientId, key)`. Đánh dấu đã đọc ở một tài khoản không ảnh hưởng tài khoản khác. Khách chỉ xem đơn của mình; xưởng chỉ xem các mốc liên quan đến xưởng, không nhận tiến độ/chào giá của xưởng cạnh tranh.
 
 Landing page độc lập không tải thông báo hoặc thông tin tài khoản.
@@ -33,3 +35,5 @@ Tất cả endpoint cần đăng nhập:
 Không nhận `recipientId` từ client. Người dùng không được đánh dấu thông báo đơn hàng của tài khoản khác. API không trả thông tin người nhận hàng, địa chỉ hay phân bổ/chào giá trong dữ liệu thông báo.
 
 Kiểm tra trong `test/e2e.test.cjs`: phân quyền, QR/landing page, dữ liệu cũ, đọc đồng thời không trùng, phân trang, chưa đọc riêng từng tài khoản, tin BQL và dữ liệu nháp. Chạy `npm.cmd run test:e2e` với MongoDB local; database test được tạo riêng và xóa sau khi chạy.
+
+`test/notifications.test.cjs` kiểm tra dữ liệu mới/cũ trộn lẫn, không phát thông báo từ log tiến độ, phân trang và số chưa đọc nhất quán, quyền xem giữa các xưởng, khóa đã đọc ổn định và điều kiện công khai trang truy xuất.
