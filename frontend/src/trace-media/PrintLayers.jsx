@@ -1,12 +1,28 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, GripHorizontal, ImageOff, Layers3, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { findArtworkFilm } from './artwork-films.mjs';
 import { PRINT_INKS, inkPassOpacity, separatePrintPixels } from './print-separation.mjs';
 import './print-layers.css';
 
 async function prepareInkLayers(src, signal) {
   const response = await fetch(src, { signal });
   if (!response.ok) throw new Error('Image unavailable');
-  const bitmap = await createImageBitmap(await response.blob());
+  const blob = await response.blob();
+  let bitmap, objectUrl;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch (error) {
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    // Some browsers cannot decode SVG blobs with createImageBitmap. Decode the
+    // same-origin image element instead, then draw it into the sampling canvas.
+    objectUrl = URL.createObjectURL(blob);
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = objectUrl;
+    await image.decode();
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    bitmap = image;
+  }
   try {
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
     const scale = Math.min(1, 960 / Math.max(bitmap.width, bitmap.height));
@@ -35,7 +51,10 @@ async function prepareInkLayers(src, signal) {
       fibre.beginPath(); fibre.moveTo(x, y); fibre.lineTo(x + 2 + i % 7, y + (i % 2 ? .6 : -.7)); fibre.stroke();
     }
     return { ...separation, layers, texture, original: sample, rect: { x: (960 - width * fit) / 2, y: (720 - height * fit) / 2, width: width * fit, height: height * fit } };
-  } finally { bitmap.close(); }
+  } finally {
+    bitmap.close?.();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function PrintLayers({ product, motion }) {
@@ -44,14 +63,15 @@ export function PrintLayers({ product, motion }) {
   const [model, setModel] = useState(null), [error, setError] = useState(''), [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState(0), [playing, setPlaying] = useState(false);
   const progressRef = useRef(0), rangeId = useId(), titleId = useId(), hintId = useId();
-  const src = product.images?.[0], name = product.name || 'bức tranh';
+  const film = findArtworkFilm(product);
+  const src = film?.artworkImage || product.images?.[0], name = product.name || 'bức tranh';
   const stages = model?.stages || PRINT_INKS.map((ink, layer) => ({ ...ink, layer }));
   const ready = !!model, canAnimate = ready && stages.length > 1 && motion;
   const active = Math.min(stages.length - 1, Math.ceil(progress / 100 * (stages.length - 1)));
   const current = stages[active];
   progressRef.current = progress;
   const stop = () => { cancelAnimationFrame(playFrame.current); setPlaying(false); };
-  const change = value => { stop(); setProgress(value); };
+  const change = value => setProgress(value);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
@@ -107,15 +127,20 @@ export function PrintLayers({ product, motion }) {
   }, [progress, model]);
 
   useEffect(() => {
+    if (!canAnimate || !visible || !tabVisible) { stop(); return; }
+    setPlaying(true);
+  }, [canAnimate, visible, tabVisible]);
+
+  useEffect(() => {
     if (!playing) return;
     if (!canAnimate || !visible || !tabVisible) { stop(); return; }
-    const from = progressRef.current >= 100 ? 0 : progressRef.current;
-    if (from === 0) setProgress(0);
-    const start = performance.now(), duration = Math.max(500, (100 - from) * 85); let previous = 0;
+    const duration = 8500;
+    const start = performance.now() - progressRef.current / 100 * duration;
+    let previous = 0;
     const tick = now => {
-      const value = Math.min(100, from + (now - start) / duration * (100 - from));
-      if (now - previous >= 32 || value === 100) { previous = now; setProgress(Math.round(value * 10) / 10); }
-      if (value < 100) playFrame.current = requestAnimationFrame(tick); else setPlaying(false);
+      const value = ((now - start) % duration) / duration * 100;
+      if (now - previous >= 32) { previous = now; setProgress(Math.round(value * 10) / 10); }
+      playFrame.current = requestAnimationFrame(tick);
     };
     playFrame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(playFrame.current);
@@ -146,7 +171,7 @@ export function PrintLayers({ product, motion }) {
           <p className="il-motion-hint">{!motion ? 'Đang giảm chuyển động. Bạn vẫn có thể kéo thanh trượt hoặc chọn từng lớp màu.' : 'Bạn có thể chọn một lớp màu hoặc để bức tranh tự hiện ra.'}</p>
         </aside>
       </div>
-      <p className="il-note" id={hintId}><Sparkles size={16} /><span>Mô phỏng từ ảnh tranh. Các lớp màu và thứ tự hiển thị mang tính minh họa.</span></p>
+      <p className="il-note" id={hintId}><Sparkles size={16} /><span>Ảnh tranh đại diện được lấy từ kho tác phẩm. Các lớp màu và thứ tự hiển thị mang tính minh họa.</span></p>
     </div>
   </section>;
 }
