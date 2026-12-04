@@ -11,7 +11,12 @@
     "start:debug": "nest start --debug --watch",
     "db:dev": "node scripts/mongo-dev.cjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build:api && node --test test/config.test.cjs test/maps.test.cjs test/print-separation.test.cjs",
+    "test": "npm run build:api && npm run test:unit",
+    "test:unit": "node --test test/config.test.cjs test/maps.test.cjs test/print-separation.test.cjs test/storage.test.cjs test/mail-provider.test.cjs test/deployment-config.test.cjs",
+    "test:worker": "npm test --prefix workers/media",
+    "check:worker": "npm run check --prefix workers/media",
+    "test:deploy": "node --test test/deploy-scripts.test.mjs",
+    "deploy:preflight": "node --env-file=.env.deploy.local scripts/deploy/preflight.mjs",
     "build:api": "nest build",
     "build:web": "vite build --config frontend/vite.config.mjs --configLoader native",
     "web:dev": "vite --config frontend/vite.config.mjs --configLoader native",
@@ -19,14 +24,15 @@
     "seed": "node scripts/seed.cjs",
     "seed:stories": "node scripts/seed-workshop-stories.cjs",
     "pretest:e2e": "npm run build:api",
-    "test:e2e": "node --test test/e2e.test.cjs test/seed.test.cjs test/workshop-stories.test.cjs test/dashboard.test.cjs test/notifications.test.cjs test/auth-refresh.test.cjs",
-    "dev": "node scripts/dev.cjs",
-    "seed:artworks": "node art_work_import.js"
+    "test:e2e": "npm run test:e2e:run",
+    "test:e2e:run": "node --test test/e2e.test.cjs test/seed.test.cjs test/workshop-stories.test.cjs test/dashboard.test.cjs test/notifications.test.cjs test/auth-refresh.test.cjs",
+    "dev": "node scripts/dev.cjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1184.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.0",
     "@nestjs/core": "^11.0.0",

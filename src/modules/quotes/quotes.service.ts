@@ -602,9 +602,7 @@ export class QuotesService {
           `Failed to send batch completion QR email for quote ${q._id} / batch ${batch._id}: ${err?.message || err}`,
         );
       });
-      if (!this.mailService.isSmtpConfigured()) {
-        await sendTask;
-      }
+      await sendTask;
     }
     return updated;
   }
@@ -671,6 +669,7 @@ export class QuotesService {
     const qrBuffer = await this.batchesService.generateTraceQrBuffer(traceUrl);
 
     const record = await this.mailService.sendBatchCompletionEmail({
+      batchId: String(batch._id),
       to: buyer.email,
       recipientName: quote.customerInfo?.fullName || buyer.name || "Quý khách",
       quoteTitle: quote.title,

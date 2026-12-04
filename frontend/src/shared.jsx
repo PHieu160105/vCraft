@@ -4,6 +4,7 @@ import {Link,useNavigate} from 'react-router-dom';
 import {X,Upload,ArrowUpRight,LoaderCircle,ChevronLeft,ChevronRight,ShoppingCart,Trash2,Plus,Minus,Check,ShieldCheck,AlertCircle} from './management/icons';
 import { LocationPicker } from './maps/LocationPicker';
 import { getAccessToken, setAccessToken, onAuthExpired, silentRefresh, notifyAuthExpired } from './lib/auth-session.mjs';
+import { fetchApi } from './lib/http.mjs';
 export { getAccessToken, setAccessToken, onAuthExpired, silentRefresh } from './lib/auth-session.mjs';
 export const CATEGORIES=['Chúc tụng','Sinh hoạt','Lịch sử & dân gian','Tứ quý'];
 export const STATUS={draft:'Bản nháp',sent:'Đã gửi tới xưởng',bidding:'Đang nhận chào giá',accepted:'Đã chấp nhận',in_production:'Đang sản xuất',delivered:'Đã giao hàng',ready:'Sẵn sàng giao'};
@@ -12,7 +13,7 @@ export const date=v=>v?new Date(v).toLocaleDateString('vi-VN'):'';
 export async function api(url,options={}){
   const accessToken=getAccessToken();
   const headers={...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(accessToken?{Authorization:'Bearer '+accessToken}:{}),...options.headers};
-  const res=await fetch('/api/v1'+url,{...options,credentials:'include',headers,body:options.body&&!(options.body instanceof FormData)?JSON.stringify(options.body):options.body});
+  const res=await fetchApi('/api/v1'+url,{...options,credentials:'include',headers,body:options.body&&!(options.body instanceof FormData)?JSON.stringify(options.body):options.body});
   if(res.status===401&&!options._retried&&!/^\/auth\/(login|register|refresh|logout)/.test(url)){
     const refreshed=await silentRefresh();
     if(refreshed?.token){
@@ -36,7 +37,7 @@ export function AppProvider({children}){
   },[]);
   useEffect(()=>{if(toast){const timer=setTimeout(()=>setToast(''),2500);return()=>clearTimeout(timer);}},[toast]);
   const login=data=>{setAccessToken(data.token);setUser(data.user);};
-  const logout=async()=>{try{await fetch('/api/v1/auth/logout',{method:'POST',credentials:'include'});}catch{}finally{setAccessToken(null);setUser(null);}};
+  const logout=async()=>{try{await fetchApi('/api/v1/auth/logout',{method:'POST',credentials:'include'});}catch{}finally{setAccessToken(null);setUser(null);}};
   const logoutAll=async()=>{try{await api('/auth/logout-all',{method:'POST'});}catch{}finally{setAccessToken(null);setUser(null);}};
   const refreshSession=async()=>{const data=await silentRefresh();if(data?.user)setUser(data.user);return data;};
   return <AppContext.Provider value={{user,setUser,loading,login,logout,logoutAll,refreshSession,notify:setToast,refreshUser:()=>api('/auth/me').then(setUser)}}>{children}{toast&&<div role="status" className="toast">{toast}<button aria-label="Đóng thông báo" onClick={()=>setToast('')}><X size={16}/></button></div>}</AppContext.Provider>;

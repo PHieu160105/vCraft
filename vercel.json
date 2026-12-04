@@ -1,0 +1,55 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "frontend/dist",
+  "git": { "deploymentEnabled": false },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "geolocation=(self)",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lh3.googleusercontent.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.tile.openstreetmap.fr; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+      },
+      "continue": true
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "https://vcraft-api.example.invalid/api/$1",
+      "headers": {
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "Vercel-CDN-Cache-Control": "no-store"
+      },
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-origin-secret" },
+          "args": "$ORIGIN_SECRET",
+          "env": ["ORIGIN_SECRET"]
+        }
+      ]
+    },
+    { "src": "/films/xem-thu.html", "dest": "/films/xem-thu.html" },
+    {
+      "src": "/(art|uploads|films|animation|qr)/(.*)",
+      "dest": "https://vcraftmedia.vcraft-subdomain.workers.dev/$1/$2"
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": { "Cache-Control": "public,max-age=31536000,immutable" },
+      "continue": true
+    },
+    {
+      "src": "/(?:index.html)?",
+      "headers": { "Cache-Control": "public,max-age=0,must-revalidate" },
+      "continue": true
+    },
+    { "handle": "filesystem" }
+  ]
+}

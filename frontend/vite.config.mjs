@@ -1,23 +1,43 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
-export default defineConfig(({ mode }) => {
+// Media is read through the R2 Worker in cloud deployments. Keep the source
+// files available to Vite dev and Nest's local all-in-one server.
+function webPublicAssets() {
+  return {
+    name: 'vcraft-web-public-assets',
+    apply: 'build',
+    generateBundle() {
+      for (const name of readdirSync(join(root, 'public/fonts'))) {
+        this.emitFile({ type: 'asset', fileName: 'fonts/' + name,
+          source: readFileSync(join(root, 'public/fonts', name)) });
+      }
+      this.emitFile({ type: 'asset', fileName: 'films/xem-thu.html',
+        source: readFileSync(join(root, 'public/films/xem-thu.html')) });
+    },
+  };
+}
+
+export default defineConfig(({ mode, command }) => {
   const env = { ...loadEnv(mode, repoRoot, ''), ...process.env };
   const host = ['0.0.0.0', '::'].includes(env.HOST) ? '127.0.0.1' : env.HOST || '127.0.0.1';
   const target = `http://${host.includes(':') ? `[${host}]` : host}:${env.PORT || 3000}`;
   return {
     root,
-    plugins: [react()],
+    publicDir: command === 'build' ? false : 'public',
+    plugins: [react(), webPublicAssets()],
     esbuild: { tsconfigRaw: { compilerOptions: {} } },
     server: {
       host: '127.0.0.1',
       port: 5173,
       strictPort: true,
-      proxy: { '/api': target, '/art': target, '/uploads': target },
+      proxy: { '/api': target, '/art': target, '/uploads': target, '/qr': target },
     },
     build: { outDir: 'dist', emptyOutDir: true },
   };

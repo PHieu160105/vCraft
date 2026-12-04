@@ -30,6 +30,7 @@ export function buildBatchCompletionEmail(payload: BatchCompletionEmailPayload):
   const safeWorkshop = escapeHtml(payload.workshopName);
   const safeBatchCode = escapeHtml(payload.batchCode);
   const safeTraceUrl = escapeHtml(payload.traceUrl);
+  const qrSource = escapeHtml(payload.qrImageUrl || "cid:vcraft-qr-code");
 
   const itemsRowsHtml =
     payload.items && payload.items.length > 0
@@ -171,7 +172,7 @@ export function buildBatchCompletionEmail(payload: BatchCompletionEmailPayload):
                       MÃ QR TRUY XUẤT NGUỒN GỐC LÔ TRANH
                     </p>
                     <div style="display: inline-block; padding: 12px; background-color: #faf7ef; border: 1px solid #ded8c8;">
-                      <img src="cid:vcraft-qr-code" alt="Mã QR truy xuất lô tranh ${safeBatchCode}" width="220" height="220" style="display: block; width: 220px; height: 220px;" />
+                      <img src="${qrSource}" alt="Mã QR truy xuất lô tranh ${safeBatchCode}" width="220" height="220" style="display: block; width: 220px; height: 220px;" />
                     </div>
                     <p style="margin: 14px auto 20px auto; max-width: 440px; font-size: 13px; line-height: 1.6; color: #57534e;">
                       Quét mã QR để dõi theo từng lớp ván khắc, quy trình in màu tự nhiên và câu chuyện của nghệ nhân trong quá trình hoàn thiện lô tranh của bạn.

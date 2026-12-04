@@ -1,0 +1,7 @@
+.reference-photo-credit{display:block;font:400 11px/1.65 var(--sans);color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.reference-photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.reference-photo-credit a:hover{color:var(--red)}
+.studio-profile .reference-photo-credit{margin:12px 0 0;font-size:11px;color:#8b7b60}
+.studio-profile .sp-hero .reference-photo-credit{color:#cfbda0}
+.studio-profile .sp-reference-credits{margin-top:18px}
+.studio-profile .sp-reference-credits .reference-photo-credit{margin-top:6px}
