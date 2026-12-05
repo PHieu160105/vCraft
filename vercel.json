@@ -19,7 +19,7 @@
     },
     {
       "src": "/api/(.*)",
-      "dest": "https://vcraft-api.example.invalid/api/$1",
+      "dest": "https://vcraft.onrender.com/api/$1",
       "headers": {
         "Cache-Control": "no-store",
         "CDN-Cache-Control": "no-store",
