@@ -4,7 +4,7 @@
   "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build:web",
   "outputDirectory": "frontend/dist",
-  "git": { "deploymentEnabled": false },
+  "git": { "deploymentEnabled": true },
   "routes": [
     {
       "src": "/(.*)",
