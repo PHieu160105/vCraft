@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -11,6 +12,7 @@ import { role } from "../../common/authorization";
 import { id, parse } from "../../common/validation";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { BatchesService } from "../batches/batches.service";
+import { CacheService, hashCacheQuery } from "../redis/cache.service";
 import {
   productInput,
   updateWorkshopProductInput,
@@ -31,26 +33,45 @@ export class CatalogService {
     private readonly batchesService: BatchesService,
     @InjectModel("MediaAsset")
     private readonly assetsModel: Model<Record<string, any>>,
+    @Optional() private readonly cache?: CacheService,
   ) {}
 
   async workshops() {
-    const studios = await this.workshopsModel
-      .find({ approved: true })
-      .sort({ name: 1 })
-      .lean();
-    return this.withOwnerPhotos(studios);
+    const load = async () => {
+      const studios = await this.workshopsModel
+        .find({ approved: true })
+        .sort({ name: 1 })
+        .lean();
+      return this.withOwnerPhotos(studios);
+    };
+    return this.cache ? this.cache.getVersioned("workshops", "list", 600, load) : load();
   }
 
   async workshop(key: string) {
-    const item = await this.workshopsModel
-      .findOne({ _id: parse(id, key), approved: true })
-      .lean();
-    if (!item) throw new NotFoundException("Không tìm thấy xưởng");
-    return (await this.withOwnerPhotos([item]))[0];
+    const validId = parse(id, key);
+    const load = async () => {
+      const item = await this.workshopsModel
+        .findOne({ _id: validId, approved: true })
+        .lean();
+      if (!item) throw new NotFoundException("Không tìm thấy xưởng");
+      return (await this.withOwnerPhotos([item]))[0];
+    };
+    return this.cache ? this.cache.getVersioned("workshops", `item:${validId}`, 600, load) : load();
   }
 
   async products(query: unknown) {
     const q = parse(productsInputSchema, query);
+    // Avoid cache pollution from arbitrary high-cardinality free-text searches.
+    if (q.search || !this.cache) return this.loadProducts(q);
+    return this.cache.getVersioned(
+      "catalog",
+      `products:${hashCacheQuery(q as Record<string, unknown>)}`,
+      300,
+      () => this.loadProducts(q),
+    );
+  }
+
+  private async loadProducts(q: ReturnType<typeof parse<typeof productsInputSchema>>) {
     const studios = await this.workshopsModel
       .find({ approved: true, ...(q.workshopId ? { _id: q.workshopId } : {}) })
       .distinct("_id");
@@ -113,50 +134,54 @@ export class CatalogService {
   }
 
   async product(key: string) {
-    const item = await this.productsModel
-      .findOne({ _id: parse(id, key), published: true })
-      .lean();
-    if (!item) throw new NotFoundException("Không tìm thấy tranh");
+    const validId = parse(id, key);
+    const load = async () => {
+      const item = await this.productsModel
+        .findOne({ _id: validId, published: true })
+        .lean();
+      if (!item) throw new NotFoundException("Không tìm thấy tranh");
 
-    let workshop: any = null;
-    if (item.type === "custom" || item.workshopId) {
-      if (item.type === "custom" && item.approvalStatus !== "approved") {
-        throw new NotFoundException("Tác phẩm chưa được phê duyệt");
+      let workshop: any = null;
+      if (item.type === "custom" || item.workshopId) {
+        if (item.type === "custom" && item.approvalStatus !== "approved") {
+          throw new NotFoundException("Tác phẩm chưa được phê duyệt");
+        }
+        workshop = await this.workshopsModel
+          .findOne({ _id: item.workshopId, approved: true })
+          .lean();
+        if (!workshop) throw new NotFoundException("Xưởng chưa công khai");
+        workshop = (await this.withOwnerPhotos([workshop]))[0];
       }
-      workshop = await this.workshopsModel
-        .findOne({ _id: item.workshopId, approved: true })
+
+      const listings = await this.workshopProductsModel
+        .find({ productId: validId, published: true, inStock: true })
+        .sort({ price: 1 })
         .lean();
-      if (!workshop) throw new NotFoundException("Xưởng chưa công khai");
-      workshop = (await this.withOwnerPhotos([workshop]))[0];
-    }
 
-    const listings = await this.workshopProductsModel
-      .find({ productId: key, published: true, inStock: true })
-      .sort({ price: 1 })
-      .lean();
+      let workshopProducts: any[] = [];
+      if (listings.length) {
+        const studioIds = [...new Set(listings.map((l) => l.workshopId))];
+        const studios = await this.workshopsModel
+          .find({ _id: { $in: studioIds }, approved: true })
+          .lean();
+        const studiosWithPhotos = await this.withOwnerPhotos(studios);
+        const studioMap = new Map(
+          studiosWithPhotos.map((s: any) => [String(s._id), s]),
+        );
 
-    let workshopProducts: any[] = [];
-    if (listings.length) {
-      const studioIds = [...new Set(listings.map((l) => l.workshopId))];
-      const studios = await this.workshopsModel
-        .find({ _id: { $in: studioIds }, approved: true })
-        .lean();
-      const studiosWithPhotos = await this.withOwnerPhotos(studios);
-      const studioMap = new Map(
-        studiosWithPhotos.map((s: any) => [String(s._id), s]),
-      );
+        workshopProducts = listings
+          .filter((l) => studioMap.has(String(l.workshopId)))
+          .map((l) => ({
+            ...l,
+            workshop: studioMap.get(String(l.workshopId)),
+          }));
+      }
 
-      workshopProducts = listings
-        .filter((l) => studioMap.has(String(l.workshopId)))
-        .map((l) => ({
-          ...l,
-          workshop: studioMap.get(String(l.workshopId)),
-        }));
-    }
+      const batches = await this.batchesService.publicForProduct(validId);
 
-    const batches = await this.batchesService.publicForProduct(key);
-
-    return { ...item, workshop, workshopProducts, batches };
+      return { ...item, workshop, workshopProducts, batches };
+    };
+    return this.cache ? this.cache.getVersioned("catalog", `product:${validId}`, 300, load) : load();
   }
 
   async studio(actor: Actor) {
@@ -190,6 +215,11 @@ export class CatalogService {
       { new: true },
     );
     if (!updated) throw new NotFoundException("Không tìm thấy hồ sơ xưởng");
+    await Promise.all([
+      this.cache?.bumpVersion("workshops"),
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
     return (await this.withOwnerPhotos([updated.toObject()]))[0];
   }
 
@@ -207,7 +237,7 @@ export class CatalogService {
     const studio = await this.own(actor);
     if (!studio.approved) throw new ForbiddenException("Xưởng đang chờ duyệt");
     const data = parse(productInput, body);
-    return this.productsModel.create({
+    const created = await this.productsModel.create({
       ...data,
       type: "custom",
       workshopId: String(studio._id),
@@ -216,6 +246,8 @@ export class CatalogService {
       approvedAt: null,
       approvedBy: null,
     });
+    await this.cache?.bumpVersion("catalog");
+    return created;
   }
 
   async editProduct(actor: Actor, key: string, body: unknown) {
@@ -237,6 +269,10 @@ export class CatalogService {
       { new: true },
     );
     if (!item) throw new NotFoundException();
+    await Promise.all([
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
     return item;
   }
 
@@ -286,13 +322,15 @@ export class CatalogService {
 
     const imagesToSave = data.images?.length ? data.images : product.images;
 
-    return this.workshopProductsModel.create({
+    const created = await this.workshopProductsModel.create({
       ...data,
       workshopId: String(studio._id),
       images: imagesToSave,
       inStock: data.inStock ?? true,
       published: data.published ?? true,
     });
+    await this.cache?.bumpVersion("catalog");
+    return created;
   }
 
   async editWorkshopProduct(actor: Actor, key: string, body: unknown) {
@@ -306,6 +344,7 @@ export class CatalogService {
       { new: true },
     );
     if (!item) throw new NotFoundException("Không tìm thấy bản ghi nhận in");
+    await this.cache?.bumpVersion("catalog");
     return item;
   }
 
@@ -318,6 +357,7 @@ export class CatalogService {
       workshopId: String(studio._id),
     });
     if (!item) throw new NotFoundException("Không tìm thấy bản ghi nhận in");
+    await this.cache?.bumpVersion("catalog");
     return { success: true };
   }
 

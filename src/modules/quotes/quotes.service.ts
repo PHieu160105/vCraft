@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -13,6 +14,7 @@ import { id, parse } from "../../common/validation";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { BatchesService } from "../batches/batches.service";
 import { MailService } from "../mail/mail.service";
+import { CacheService } from "../redis/cache.service";
 import { productionJournalInput } from "./dto/production-journal.dto";
 import {
   acceptSingleWorkshopSchema,
@@ -40,6 +42,7 @@ export class QuotesService {
     private readonly mailService: MailService,
     @InjectModel("Artwork")
     private readonly artworkModel: Model<Record<string, any>>,
+    @Optional() private readonly cache?: CacheService,
   ) {}
 
   async list(actor: Actor) {
@@ -592,6 +595,10 @@ export class QuotesService {
       throw error;
     }
     if (data.action === "ready" && batch) {
+      await Promise.all([
+        this.cache?.bumpVersion("trace"),
+        this.cache?.bumpVersion("catalog"),
+      ]);
       const sendTask = this.dispatchBatchCompletionEmail(
         q,
         batch,

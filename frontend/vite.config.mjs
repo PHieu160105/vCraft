@@ -39,6 +39,21 @@ export default defineConfig(({ mode, command }) => {
       strictPort: true,
       proxy: { '/api': target, '/art': target, '/uploads': target, '/qr': target },
     },
-    build: { outDir: 'dist', emptyOutDir: true },
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('leaflet')) return 'leaflet-vendor';
+            if (id.includes('lucide-react')) return 'icons-vendor';
+            if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/') || id.includes('\\react\\')) {
+              return 'react-vendor';
+            }
+          },
+        },
+      },
+    },
   };
 });

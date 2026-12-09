@@ -5,7 +5,7 @@
 .studio-profile button:focus-visible,.studio-profile a:focus-visible{outline:2px solid #bc9353;outline-offset:5px}
 .sp-hero{position:relative;background:var(--sp-forest);color:var(--sp-cream);isolation:isolate}
 .sp-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 82% 35%,#8e925026,transparent 48%),repeating-linear-gradient(112deg,#f3e5bd04 0 1px,transparent 1px 8px);pointer-events:none}
-.sp-grain{position:absolute;inset:0;background-image:url('../../public/art/dong-ho-lotus-bg.png');background-size:1200px;mix-blend-mode:luminosity;opacity:.035;pointer-events:none}
+.sp-grain{position:absolute;inset:0;background-image:url('./assets/home/dong-ho-lotus-bg.webp');background-size:1200px;mix-blend-mode:luminosity;opacity:.035;pointer-events:none}
 .sp-topline{position:relative;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:80px;border-bottom:1px solid #e1dab629;font-size:.8rem}
 .sp-topline>a{color:#dbd8c6}.sp-topline>a>span{opacity:.6}.sp-motion-toggle{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#d1d3bd;font-size:.75rem;padding:10px 0;flex-shrink:0}
 .sp-hero-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:90px;padding:78px 0 90px}

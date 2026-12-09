@@ -6,11 +6,16 @@ import { join } from "node:path";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
 import { configureHttp } from "./common/http/configure-http";
+import { MetricsService } from "./modules/metrics/metrics.service";
+import { RedisClientService } from "./modules/redis/redis-client.service";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
-  configureHttp(app, config);
+  configureHttp(app, config, {
+    metrics: app.get(MetricsService),
+    redis: app.get(RedisClientService),
+  });
   app.enableShutdownHooks();
   if (config.get("NODE_ENV") !== "production") {
     app.useStaticAssets(join(process.cwd(), "public", "art"), { prefix: "/art/" });

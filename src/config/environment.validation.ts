@@ -34,6 +34,28 @@ export function validateEnvironment(env: Record<string, unknown>) {
   const storage = mode === "test" ? "local" : String(env.MEDIA_STORAGE || (production ? "" : "local"));
   const mail = mode === "test" ? "mock" : String(env.MAIL_PROVIDER ||
     (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS ? "smtp" : production ? "" : "mock"));
+  const rawRedisUrl =
+    mode === "test" && String(env.ALLOW_TEST_REDIS ?? "").toLowerCase() !== "true"
+      ? ""
+      : String(env.REDIS_URL ?? "").trim();
+  if (rawRedisUrl) {
+    if (placeholder.test(rawRedisUrl)) throw new Error("Invalid REDIS_URL");
+    try {
+      const parsedRedis = new URL(rawRedisUrl);
+      if (!["redis:", "rediss:"].includes(parsedRedis.protocol) || !parsedRedis.hostname)
+        throw new Error();
+    } catch {
+      throw new Error("Invalid REDIS_URL");
+    }
+  }
+  const rawPrefix = String(env.REDIS_KEY_PREFIX ?? (production ? "vcraft:prod:" : "vcraft:dev:")).trim();
+  if (!/^[a-zA-Z0-9:_-]{1,40}$/.test(rawPrefix)) throw new Error("Invalid REDIS_KEY_PREFIX");
+  const redisKeyPrefix = rawPrefix.endsWith(":") ? rawPrefix : rawPrefix + ":";
+  const cacheEnabled =
+    Boolean(rawRedisUrl) && String(env.CACHE_ENABLED ?? "true").trim().toLowerCase() !== "false";
+  const metricsToken = String(env.METRICS_TOKEN ?? "").trim();
+  if (metricsToken && production && (metricsToken.length < 32 || placeholder.test(metricsToken) || metricsToken === jwt))
+    throw new Error("METRICS_TOKEN must be a separate non-placeholder secret of at least 32 characters");
   if (!["local", "r2"].includes(storage)) throw new Error("Invalid MEDIA_STORAGE");
   if (!["mock", "smtp", "brevo"].includes(mail)) throw new Error("Invalid MAIL_PROVIDER");
   if (production && (storage !== "r2" || mail !== "brevo"))
@@ -41,6 +63,8 @@ export function validateEnvironment(env: Record<string, unknown>) {
   const result = {
     ...env, NODE_ENV: mode, HOST: env.HOST ?? (production ? "0.0.0.0" : "127.0.0.1"),
     PORT: port, MONGODB_URI: uri, JWT_SECRET: jwt, MEDIA_STORAGE: storage, MAIL_PROVIDER: mail,
+    REDIS_URL: rawRedisUrl, REDIS_KEY_PREFIX: redisKeyPrefix, CACHE_ENABLED: cacheEnabled,
+    METRICS_TOKEN: metricsToken,
     PUBLIC_URL: String(env.PUBLIC_URL ?? "http://localhost:5173").replace(/\/$/, ""),
     CORS_ORIGIN: String(env.CORS_ORIGIN ?? "http://localhost:5173"),
   };

@@ -1,9 +1,9 @@
-import mouseWedding from '../../../public/art/dam-cuoi-chuot.jpg';
-import youngScholar from '../../../public/art/muc-dong.jpg';
-import prosperity from '../../../public/art/phu-quy.jpg';
-import glory from '../../../public/art/vinh-hoa.jpg';
-import printing from '../../../public/art/in-tranh.jpg';
-import quoteMouse from '../../../public/art/quote-mouse.png';
+import mouseWedding from '../assets/home/dam-cuoi-chuot.webp';
+import youngScholar from '../assets/home/muc-dong.webp';
+import prosperity from '../assets/home/phu-quy.webp';
+import glory from '../assets/home/vinh-hoa.webp';
+import printing from '../assets/home/in-tranh.webp';
+import quoteMouse from '../assets/home/quote-mouse.webp';
 
 // Fixed homepage illustrations ship with Vite, independently of catalog data/R2.
 const images = Object.freeze({

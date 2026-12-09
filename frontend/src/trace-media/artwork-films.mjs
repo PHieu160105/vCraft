@@ -1,7 +1,7 @@
 export const artworkFilms = [
   {
     key: 'dam-cuoi-chuot',
-    artworkImage: '/art/tranh-giay-dong-ho-dam-cuoi-chuot-52x37.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-dam-cuoi-chuot-52x37.webp',
     title: 'Đám cưới chuột',
     names: ['dam cuoi chuot'],
     src: '/films/dam-cuoi-chuot.mp4',
@@ -11,7 +11,7 @@ export const artworkFilms = [
   },
   {
     key: 'ga-dai-cat',
-    artworkImage: '/art/tranh-giay-dong-ho-ga-dai-cat-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-ga-dai-cat-37x52.webp',
     title: 'Gà đại cát',
     names: ['ga dai cat', 'dai cat', 'dai cat nghinh xuan'],
     src: '/films/ga-dai-cat.mp4',
@@ -21,7 +21,7 @@ export const artworkFilms = [
   },
   {
     key: 'lon-am-duong',
-    artworkImage: '/art/tranh-giay-dong-ho-dan-lon-am-duong-52x37.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-dan-lon-am-duong-52x37.webp',
     title: 'Đàn lợn âm dương',
     names: ['dan lon am duong', 'lon am duong'],
     src: '/films/lon-am-duong.mp4',
@@ -31,7 +31,7 @@ export const artworkFilms = [
   },
   {
     key: 'vinh-hoa',
-    artworkImage: '/art/tranh-giay-dong-ho-vinh-hoa-em-be-om-ga-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-vinh-hoa-em-be-om-ga-37x52.webp',
     title: 'Vinh hoa · Em bé ôm gà',
     names: ['vinh hoa em be om ga', 'vinh hoa'],
     src: '/films/vinh-hoa.mp4',
@@ -41,7 +41,7 @@ export const artworkFilms = [
   },
   {
     key: 'phu-quy',
-    artworkImage: '/art/tranh-giay-dong-ho-phu-quy-em-be-om-vit-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-phu-quy-em-be-om-vit-37x52.webp',
     title: 'Phú quý · Em bé ôm vịt',
     names: ['phu quy em be om vit', 'phu quy'],
     src: '/films/phu-quy.mp4',
@@ -51,7 +51,7 @@ export const artworkFilms = [
   },
   {
     key: 'muc-dong-doc-sach',
-    artworkImage: '/art/tranh-giay-dong-ho-hieu-hoc-chan-trau-doc-sach-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-hieu-hoc-chan-trau-doc-sach-37x52.webp',
     title: 'Mục đồng đọc sách',
     names: ['hieu hoc chan trau doc sach', 'chan trau doc sach', 'muc dong doc sach', 'muc dong'],
     src: '/films/muc-dong-doc-sach.mp4',
@@ -61,7 +61,7 @@ export const artworkFilms = [
   },
   {
     key: 'chan-trau-thoi-sao',
-    artworkImage: '/art/tranh-giay-dong-ho-chan-trau-thoi-sao-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-chan-trau-thoi-sao-37x52.webp',
     title: 'Chăn trâu thổi sáo',
     names: ['chan trau thoi sao', 'muc dong thoi sao'],
     src: '/films/chan-trau-thoi-sao.mp4',
@@ -71,7 +71,7 @@ export const artworkFilms = [
   },
   {
     key: 'chan-trau-tha-dieu',
-    artworkImage: '/art/tranh-giay-dong-ho-chan-trau-tha-dieu-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-chan-trau-tha-dieu-37x52.webp',
     title: 'Chăn trâu thả diều',
     names: ['chan trau tha dieu', 'muc dong tha dieu'],
     src: '/films/chan-trau-tha-dieu.mp4',
@@ -81,7 +81,7 @@ export const artworkFilms = [
   },
   {
     key: 'nhan-nghia',
-    artworkImage: '/art/tranh-dong-ho-nhan-nghia-em-be-om-coc-26x37.jpg',
+    artworkImage: '/art/tranh-dong-ho-nhan-nghia-em-be-om-coc-26x37.webp',
     title: 'Nhân nghĩa · Em bé ôm cóc',
     names: ['nhan nghia em be om coc', 'nhan nghia'],
     src: '/films/nhan-nghia.mp4',
@@ -91,7 +91,7 @@ export const artworkFilms = [
   },
   {
     key: 'le-tri',
-    artworkImage: '/art/tranh-dong-ho-le-tri-em-be-om-rua.jpg',
+    artworkImage: '/art/tranh-dong-ho-le-tri-em-be-om-rua.webp',
     title: 'Lễ trí · Em bé ôm rùa',
     names: ['le tri em be om rua', 'le tri'],
     src: '/films/le-tri.mp4',
@@ -101,7 +101,7 @@ export const artworkFilms = [
   },
   {
     key: 'ly-ngu-vong-nguyet',
-    artworkImage: '/art/tranh-giay-dong-ho-ly-ngu-vong-nguyet-26x37.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-ly-ngu-vong-nguyet-26x37.webp',
     title: 'Lý ngư vọng nguyệt',
     names: ['ly ngu vong nguyet', 'ca chep vong nguyet', 'ca chep trong trang'],
     src: '/films/ly-ngu-vong-nguyet.mp4',
@@ -111,7 +111,7 @@ export const artworkFilms = [
   },
   {
     key: 'chim-cong-thai-binh',
-    artworkImage: '/art/tranh-giay-dong-ho-chim-cong-thien-ha-thai-binh-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-chim-cong-thien-ha-thai-binh-37x52.webp',
     title: 'Chim công thiên hạ thái bình',
     names: ['chim cong thien ha thai binh', 'chim cong thai binh'],
     src: '/films/chim-cong-thai-binh.mp4',
@@ -121,7 +121,7 @@ export const artworkFilms = [
   },
   {
     key: 'hung-dua',
-    artworkImage: '/art/tranh-giay-dong-ho-hung-dua-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-hung-dua-37x52.webp',
     title: 'Hứng dừa',
     names: ['hung dua'],
     src: '/films/hung-dua.mp4',
@@ -131,7 +131,7 @@ export const artworkFilms = [
   },
   {
     key: 'hoi-du',
-    artworkImage: '/art/tranh-dong-ho-hoi-du-26x37cm.jpg',
+    artworkImage: '/art/tranh-dong-ho-hoi-du-26x37cm.webp',
     title: 'Hội đu',
     names: ['hoi du', 'hoi danh du', 'danh du'],
     src: '/films/hoi-du.mp4',
@@ -141,7 +141,7 @@ export const artworkFilms = [
   },
   {
     key: 'hoi-keo-co',
-    artworkImage: '/art/tranh-giay-dong-ho-hoi-keo-co-37x26cm.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-hoi-keo-co-37x26cm.webp',
     title: 'Hội kéo co',
     names: ['hoi keo co', 'keo co'],
     src: '/films/hoi-keo-co.mp4',
@@ -151,7 +151,7 @@ export const artworkFilms = [
   },
   {
     key: 'hat-quan-ho',
-    artworkImage: '/art/tranh-giay-dong-ho-hat-quan-ho-26x37.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-hat-quan-ho-26x37.webp',
     title: 'Hát quan họ',
     names: ['hat quan ho', 'quan ho'],
     src: '/films/hat-quan-ho.mp4',
@@ -161,7 +161,7 @@ export const artworkFilms = [
   },
   {
     key: 'mua-rong',
-    artworkImage: '/art/tranh-giay-dong-ho-mua-rong-26cmx37cm.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-mua-rong-26cmx37cm.webp',
     title: 'Múa rồng',
     names: ['mua rong', 'hoi mua rong'],
     src: '/films/mua-rong.mp4',
@@ -171,7 +171,7 @@ export const artworkFilms = [
   },
   {
     key: 'ga-dan',
-    artworkImage: '/art/tranh-giay-dong-ho-ga-dan-52x37.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-ga-dan-52x37.webp',
     title: 'Gà đàn',
     names: ['ga dan', 'dan ga'],
     src: '/films/ga-dan.mp4',
@@ -181,7 +181,7 @@ export const artworkFilms = [
   },
   {
     key: 'ca-dan',
-    artworkImage: '/art/tranh-giay-dong-ho-ca-dan-37x52.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-ca-dan-37x52.webp',
     title: 'Cá đàn',
     names: ['ca dan', 'dan ca chep'],
     src: '/films/ca-dan.mp4',
@@ -191,7 +191,7 @@ export const artworkFilms = [
   },
   {
     key: 'uy-tran-son-ha',
-    artworkImage: '/art/tranh-giay-dong-ho-uy-tran-son-ha-con-ho-26x37.jpg',
+    artworkImage: '/art/tranh-giay-dong-ho-uy-tran-son-ha-con-ho-26x37.webp',
     title: 'Uy trấn sơn hà · Con hổ',
     names: ['uy tran son ha con ho', 'uy tran son ha'],
     src: '/films/uy-tran-son-ha.mp4',

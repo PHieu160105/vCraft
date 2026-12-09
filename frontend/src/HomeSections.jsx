@@ -6,6 +6,7 @@ import { getWorkshopStoryExcerpt } from './workshops/story-book.mjs';
 import { WorkshopImage, WorkshopLightbox } from './workshops/profile-media';
 import { ReferencePhotoCredit } from './workshops/ReferencePhotoCredit';
 import { existingPrintingPhoto, getWorkshopReferencePhoto, selectHomeWorkshops, workshopReferencePhotos } from './lib/workshop-reference-photos.mjs';
+import { homeImage } from './lib/home-images.mjs';
 import './home.css';
 
 const storyPhotos = [existingPrintingPhoto, workshopReferencePhotos[1], workshopReferencePhotos[2]];
@@ -48,7 +49,7 @@ export function HomeSections({ products, studios }) {
       {!studios.loading && !studios.error && studios.data && featured.length === 0 && <p className="home-empty">Hồ sơ các xưởng đang được cập nhật.</p>}
     </section>
 
-    <section className="quote-banner wrap home-quote"><div><span className="eyebrow">CÙNG TẠO NÊN MỘT MÓN QUÀ CÓ HỒN</span><h2>Mang nét Đông Hồ<br/>vào câu chuyện của bạn.</h2><p>Quà tặng doanh nghiệp, sự kiện hay bộ sưu tập riêng.<br/>{' '}Gửi ý tưởng để các xưởng cùng chào giá và thực hiện.</p></div><Link className="btn cream" to="/workspace">Tạo yêu cầu đặt tranh <ArrowUpRight size={19}/></Link><img className="quote-mice" src="/art/quote-mouse.png" alt="" aria-hidden="true"/></section>
+    <section className="quote-banner wrap home-quote"><div><span className="eyebrow">CÙNG TẠO NÊN MỘT MÓN QUÀ CÓ HỒN</span><h2>Mang nét Đông Hồ<br/>vào câu chuyện của bạn.</h2><p>Quà tặng doanh nghiệp, sự kiện hay bộ sưu tập riêng.<br/>{' '}Gửi ý tưởng để các xưởng cùng chào giá và thực hiện.</p></div><Link className="btn cream" to="/workspace">Tạo yêu cầu đặt tranh <ArrowUpRight size={19}/></Link><img className="quote-mice" src={homeImage('/art/quote-mouse.png')} loading="lazy" decoding="async" alt="" aria-hidden="true"/></section>
     {photoIndex !== null && <WorkshopLightbox photos={storyPhotos.map(photo => photo.src)} initialIndex={photoIndex} title="Những nét nghề Đông Hồ" captions={storyPhotos.map(photo => photo.alt + ' · RG72 / Wikimedia Commons · CC BY-SA 4.0')} onClose={() => setPhotoIndex(null)}/>}
   </div>;
 }

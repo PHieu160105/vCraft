@@ -3548,7 +3548,7 @@ input[type=number] {
 /* Lotus background artwork supplied for the homepage */
 body:has(.hero){
   background-color:#f3eadb;
-  background-image:linear-gradient(rgba(247,243,233,.76),rgba(247,243,233,.82)),url('../../public/art/dong-ho-lotus-bg.png');
+  background-image:linear-gradient(rgba(247,243,233,.76),rgba(247,243,233,.82)),url('./assets/home/dong-ho-lotus-bg.webp');
   background-size:cover;
   background-position:center top;
   background-attachment:fixed;
@@ -3606,7 +3606,7 @@ body:has(.hero) .quote-mice{right:-8px;bottom:6px;width:110px}
 /* Use the homepage parchment background across all routes */
 body{
   background-color:#f3eadb;
-  background-image:linear-gradient(rgba(247,243,233,.8),rgba(247,243,233,.86)),url('../../public/art/dong-ho-lotus-bg.png');
+  background-image:linear-gradient(rgba(247,243,233,.8),rgba(247,243,233,.86)),url('./assets/home/dong-ho-lotus-bg.webp');
   background-size:cover;
   background-position:center top;
   background-attachment:fixed;

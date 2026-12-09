@@ -18,7 +18,7 @@ function mediaKey(rawUrl) {
 }
 function error(status, extra = {}) {
   return new Response(null, { status, headers: {
-    "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...extra,
+    "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...extra,
   } });
 }
 function parseRange(value, size) {
@@ -36,25 +36,60 @@ function ifRangeMatches(value, etag, uploaded) {
   if (value.startsWith('"') || value.startsWith("W/")) return value === etag;
   return Number.isFinite(Date.parse(value)) && seconds(uploaded) <= seconds(value);
 }
+function buildHeaders(media, object, etag) {
+  const browserCache = media.prefix === "uploads" ? "public,max-age=31536000,immutable"
+    : media.prefix === "qr" ? "public,max-age=3600" : "public,max-age=3600,s-maxage=86400";
+  const cdnCache = media.prefix === "uploads" ? "public,max-age=31536000,immutable"
+    : media.prefix === "qr" ? "public,max-age=3600" : "public,max-age=86400";
+  return new Headers({
+    "Content-Type": media.type,
+    "Content-Length": String(object.size),
+    ETag: etag,
+    "Last-Modified": new Date(object.uploaded).toUTCString(),
+    "Accept-Ranges": "bytes",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": browserCache,
+    "CDN-Cache-Control": cdnCache,
+  });
+}
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (!["GET", "HEAD"].includes(request.method)) return error(405, { Allow: "GET, HEAD" });
     const media = mediaKey(request.url);
     if (!media) return error(404);
     try {
+      const noneMatch = request.headers.get("if-none-match");
+      const modifiedSince = request.headers.get("if-modified-since");
+      const rawRange = request.headers.get("range");
+      const isPlainGet = request.method === "GET" && noneMatch === null && !modifiedSince && !rawRange;
+
+      // Fast path for plain GET: try Cloudflare Edge Cache (effective on Custom Domains),
+      // then fall back to a single R2 GET without a redundant HEAD round-trip.
+      if (isPlainGet) {
+        const edgeCache = typeof caches !== "undefined" && caches?.default ? caches.default : null;
+        const cacheKey = edgeCache ? new Request(request.url, { method: "GET" }) : null;
+        if (edgeCache && cacheKey) {
+          const hit = await edgeCache.match(cacheKey);
+          if (hit) return hit;
+        }
+        const stored = await env.MEDIA_BUCKET.get(media.key, {});
+        if (!stored) return error(404);
+        if (!("body" in stored)) return error(503);
+        const etag = stored.httpEtag || '"' + stored.etag + '"';
+        const response = new Response(stored.body, { status: 200, headers: buildHeaders(media, stored, etag) });
+        if (edgeCache && cacheKey) {
+          const putTask = edgeCache.put(cacheKey, response.clone()).catch(() => {});
+          if (ctx?.waitUntil) ctx.waitUntil(putTask);
+          else await putTask;
+        }
+        return response;
+      }
+
       const object = await env.MEDIA_BUCKET.head(media.key);
       if (!object) return error(404);
       const etag = object.httpEtag || '"' + object.etag + '"';
-      const headers = new Headers({
-        "Content-Type": media.type, "Content-Length": String(object.size),
-        ETag: etag, "Last-Modified": new Date(object.uploaded).toUTCString(),
-        "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff",
-        "Cache-Control": media.prefix === "uploads" ? "public,max-age=31536000,immutable" :
-          media.prefix === "qr" ? "public,max-age=3600" : "public,max-age=3600,s-maxage=86400",
-      });
-      const noneMatch = request.headers.get("if-none-match");
-      const modifiedSince = request.headers.get("if-modified-since");
+      const headers = buildHeaders(media, object, etag);
       const notModified = noneMatch !== null
         ? noneMatch.split(",").some(value => value.trim() === "*" || value.trim().replace(/^W\//, "") === etag)
         : modifiedSince && Number.isFinite(Date.parse(modifiedSince)) && seconds(object.uploaded) <= seconds(modifiedSince);
@@ -64,7 +99,6 @@ export default {
       }
       if (request.method === "HEAD") return new Response(null, { status: 200, headers });
       let range;
-      const rawRange = request.headers.get("range");
       if (rawRange && ifRangeMatches(request.headers.get("if-range"), etag, object.uploaded)) {
         range = parseRange(rawRange, object.size);
         if (!range) return error(416, { "Content-Range": "bytes */" + object.size });

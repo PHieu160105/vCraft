@@ -8,8 +8,9 @@ function bucket(bytes = "0123456789") {
   const calls = [];
   return { calls, metadata,
     async head(key) { calls.push(["head", key]); return key.includes("missing") ? null : metadata; },
-    async get(key, options) {
+    async get(key, options = {}) {
       calls.push(["get", key, options]);
+      if (key.includes("missing")) return null;
       const range = options.range;
       const selected = range ? body.slice(range.offset, range.offset + range.length) : body;
       return { ...metadata, body: new Blob([selected]).stream() };
@@ -25,7 +26,10 @@ test("full GET/HEAD preserve MIME, streaming bytes and conditional cache behavio
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "image/jpeg");
   assert.equal(response.headers.get("content-length"), "10");
+  assert.equal(response.headers.get("cdn-cache-control"), "public,max-age=86400");
   assert.equal(await response.text(), "0123456789");
+  assert.equal(storage.calls.filter(call => call[0] === "head").length, 0, "plain GET skips redundant R2 HEAD");
+  assert.equal(storage.calls.filter(call => call[0] === "get").length, 1);
   const head = await run("/films/a.mp4", { method: "HEAD" }, storage);
   assert.equal(head.headers.get("content-type"), "video/mp4");
   assert.equal(await head.text(), "");
@@ -66,14 +70,18 @@ test("restricts keys/methods, immutable uploads, missing/failed/changed objects 
     "/art/a%2Fb.jpg", "/unknown/a.png", "/art/sub/a.png"]) assert.equal((await run(path)).status, 404);
   assert.equal((await run("/art/a.png", { method: "PUT", body: "data" })).status, 405);
   assert.equal((await run("/uploads/a.webp")).headers.get("cache-control"), "public,max-age=31536000,immutable");
+  assert.equal((await run("/uploads/a.webp")).headers.get("cdn-cache-control"), "public,max-age=31536000,immutable");
   assert.equal((await run("/qr/" + "a".repeat(24) + ".png")).headers.get("cache-control"), "public,max-age=3600");
+  assert.equal((await run("/qr/" + "a".repeat(24) + ".png")).headers.get("cdn-cache-control"), "public,max-age=3600");
+  assert.equal((await run("/art/missing.webp")).status, 404);
   for (const storage of [
-    { head: async () => null }, { head: async () => { throw new Error("private provider error"); } },
+    { get: async () => null }, { get: async () => { throw new Error("private provider error"); } },
     { ...bucket(), get: async () => ({ etag: "changed" }) },
   ]) {
     const response = await run("/art/a.png", {}, storage);
     assert.ok([404, 503].includes(response.status));
     assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("cdn-cache-control"), "no-store");
     assert.equal(await response.text(), "");
   }
 });
