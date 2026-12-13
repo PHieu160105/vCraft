@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="331" height="100" viewBox="0 0 331 100" role="img" aria-labelledby="title desc">
+  <title id="title">vCraft Đông Hồ</title>
+  <desc id="desc">Logo vCraft với con dấu đỏ Đông Hồ trên nền giấy màu kem.</desc>
+  <rect width="331" height="100" rx="8" fill="#f7f3e9"/>
+  <rect x="43" y="9" width="50" height="82" rx="7" fill="none" stroke="#923c2e"/>
+  <rect x="46" y="12" width="44" height="76" rx="3" fill="#923c2e"/>
+  <g fill="#f7f3e9" font-family="'Noto Serif CJK TC', 'Microsoft JhengHei', 'PMingLiU', serif" font-size="27" text-anchor="middle">
+    <text x="68" y="45">東</text>
+    <text x="68" y="72">湖</text>
+  </g>
+  <text x="106" y="55" fill="#302d25" font-family="'Noto Serif', Georgia, 'Times New Roman', serif" font-size="49">vCraft</text>
+  <text x="107" y="84" fill="#302d25" font-family="'Noto Sans', Arial, sans-serif" font-size="15" letter-spacing="3.8">ĐÔNG HỒ</text>
+</svg>
