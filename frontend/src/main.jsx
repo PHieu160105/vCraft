@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   HashRouter,
@@ -16,28 +16,33 @@ import {
   LogOut,
   UserRound,
 } from 'lucide-react';
-import { AppProvider, useApp, CartProvider, useCart } from './shared';
+import { AppProvider, useApp, CartProvider, useCart, LoadState } from './shared';
 import {
   Home,
   Catalog,
   Product,
   Workshops,
-  Workshop,
-  VillageMap,
-  Trace,
   News,
   Login,
   AuthCallback,
   NotFound,
-  BatchOrder,
 } from './public';
-import { Dashboard, QuoteDetail } from './workspace';
 import { NotificationBell } from './NotificationBell';
 import { HeaderCart } from './HeaderCart';
-import { ManagementShell } from './management/ManagementShell';
 import './fonts.css';
 import './style.css';
 import './motion.css';
+
+const Workshop = lazy(() => import('./WorkshopProfile').then(m => ({ default: m.WorkshopProfile })));
+const VillageMap = lazy(() => import('./VillageMap').then(m => ({ default: m.VillageMap })));
+const BatchOrder = lazy(() => import('./BatchOrder').then(m => ({ default: m.BatchOrder })));
+const Trace = lazy(() => import('./routes/TraceRoute'));
+const Dashboard = lazy(() => import('./workspace').then(m => ({ default: m.Dashboard })));
+const QuoteDetail = lazy(() => import('./workspace').then(m => ({ default: m.QuoteDetail })));
+const ManagementShell = lazy(() => import('./management/ManagementShell').then(m => ({ default: m.ManagementShell })));
+
+const RouteFallback = () => <section className="wrap page"><LoadState loading /></section>;
+const ManagementFallback = () => <main className="management-loading" role="status">Đang tải không gian làm việc…</main>;
 
 function Layout() {
   const { user, loading, logout } = useApp();
@@ -57,10 +62,10 @@ function Layout() {
   const managementRoute = location.pathname === '/workspace' || /^\/quotes\/[^/]+$/.test(location.pathname);
   if (managementRoute && loading) return <main className="management-loading" role="status">Đang tải tài khoản…</main>;
   if (managementRoute && ['admin', 'artisan', 'buyer'].includes(user?.role)) {
-    return <ManagementShell><Routes>
+    return <Suspense fallback={<ManagementFallback />}><ManagementShell><Routes>
       <Route path="/workspace" element={<Dashboard />} />
       <Route path="/quotes/:id" element={<QuoteDetail />} />
-    </Routes></ManagementShell>;
+    </Routes></ManagementShell></Suspense>;
   }
 
   return (
@@ -147,22 +152,24 @@ function Layout() {
         </div>
       </header>
       <main key={location.pathname}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/tranh" element={<Catalog />} />
-          <Route path="/tranh/:id" element={<Product />} />
-          <Route path="/xuong" element={<Workshops />} />
-          <Route path="/xuong/:id" element={<Workshop />} />
-          <Route path="/ban-do" element={<VillageMap />} />
-          <Route path="/tin-tuc" element={<News />} />
-          <Route path="/dang-nhap" element={<Login />} />
-          <Route path="/dang-ky" element={<Login initialRegister={true} />} />
-          <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/workspace" element={<Dashboard />} />
-          <Route path="/batch-order" element={<BatchOrder />} />
-          <Route path="/quotes/:id" element={<QuoteDetail />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/tranh" element={<Catalog />} />
+            <Route path="/tranh/:id" element={<Product />} />
+            <Route path="/xuong" element={<Workshops />} />
+            <Route path="/xuong/:id" element={<Workshop />} />
+            <Route path="/ban-do" element={<VillageMap />} />
+            <Route path="/tin-tuc" element={<News />} />
+            <Route path="/dang-nhap" element={<Login />} />
+            <Route path="/dang-ky" element={<Login initialRegister={true} />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/workspace" element={<Dashboard />} />
+            <Route path="/batch-order" element={<BatchOrder />} />
+            <Route path="/quotes/:id" element={<QuoteDetail />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
       <footer>
         <div className="footer-main">
@@ -226,7 +233,7 @@ function TraceDocument() {
     window.scrollTo(0, 0);
     return () => document.body.classList.remove('trace-document-open');
   }, [pathname]);
-  return <main className="trace-document"><Trace /></main>;
+  return <main className="trace-document"><Suspense fallback={<main className="management-loading" role="status">Đang mở câu chuyện lô tranh…</main>}><Trace /></Suspense></main>;
 }
 
 function AppRoutes() {

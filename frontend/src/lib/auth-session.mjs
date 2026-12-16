@@ -1,3 +1,5 @@
+import { fetchApi } from './http.mjs';
+
 let accessToken = null;
 let refreshInFlight = null;
 const authExpiredListeners = new Set();
@@ -13,7 +15,7 @@ export function notifyAuthExpired() {
 }
 
 async function refresh() {
-  const response = await fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'include' });
+  const response = await fetchApi('/api/v1/auth/refresh', { method: 'POST', credentials: 'include' });
   if (!response.ok) { accessToken = null; return null; }
   const data = await response.json();
   accessToken = data?.token || null;

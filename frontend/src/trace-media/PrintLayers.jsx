@@ -4,9 +4,13 @@ import { findArtworkFilm } from './artwork-films.mjs';
 import { PRINT_INKS, inkPassOpacity, separatePrintPixels } from './print-separation.mjs';
 import './print-layers.css';
 
-async function prepareInkLayers(src, signal) {
-  const response = await fetch(src, { signal });
-  if (!response.ok) throw new Error('Image unavailable');
+async function prepareInkLayers(sources, signal) {
+  let response;
+  for (const src of sources) {
+    const candidate = await fetch(src, { signal });
+    if (candidate.ok) { response = candidate; break; }
+  }
+  if (!response) throw new Error('Image unavailable');
   const blob = await response.blob();
   let bitmap, objectUrl;
   try {
@@ -64,7 +68,8 @@ export function PrintLayers({ product, motion }) {
   const [progress, setProgress] = useState(0), [playing, setPlaying] = useState(false);
   const progressRef = useRef(0), rangeId = useId(), titleId = useId(), hintId = useId();
   const film = findArtworkFilm(product);
-  const src = film?.artworkImage || product.images?.[0], name = product.name || 'bức tranh';
+  const sources = [...new Set([film?.artworkImage, product.images?.[0]].filter(Boolean))];
+  const src = sources[0], sourcesKey = sources.join('\0'), name = product.name || 'bức tranh';
   const stages = model?.stages || PRINT_INKS.map((ink, layer) => ({ ...ink, layer }));
   const ready = !!model, canAnimate = ready && stages.length > 1 && motion;
   const active = Math.min(stages.length - 1, Math.ceil(progress / 100 * (stages.length - 1)));
@@ -88,8 +93,8 @@ export function PrintLayers({ product, motion }) {
     if (!seen) return;
     const abort = new AbortController(); let disposed = false;
     stop(); setError(''); setModel(null); setProgress(0); prepared.current = null;
-    if (!src) { setError('Xưởng đang cập nhật ảnh tranh cho trải nghiệm này.'); return () => abort.abort(); }
-    prepareInkLayers(src, abort.signal).then(result => {
+    if (!sources.length) { setError('Xưởng đang cập nhật ảnh tranh cho trải nghiệm này.'); return () => abort.abort(); }
+    prepareInkLayers(sources, abort.signal).then(result => {
       if (disposed) return;
       prepared.current = result; setModel({ stages: result.stages, paper: result.paper });
     }).catch(failure => {
@@ -100,7 +105,7 @@ export function PrintLayers({ product, motion }) {
       if (prepared.current) for (const layer of [...prepared.current.layers, prepared.current.texture, prepared.current.original]) { layer.width = 0; layer.height = 0; }
       prepared.current = null;
     };
-  }, [src, seen, attempt]);
+  }, [sourcesKey, seen, attempt]);
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d'), artwork = prepared.current;

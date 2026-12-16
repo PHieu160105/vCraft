@@ -1,0 +1,96 @@
+.home-content{--home-rule:rgba(151,125,83,.25)}
+.home-content .section{padding-top:82px;padding-bottom:82px}
+.home-content .section-head{align-items:flex-end;gap:28px;margin-bottom:34px}
+.home-content .section-head h2{font-size:clamp(30px,3.1vw,42px);line-height:1.25;letter-spacing:-.8px}
+.home-content .section-head .eyebrow{margin-bottom:12px;font-size:10px;letter-spacing:.15em}
+.home-content .section-head>.text-link{max-width:none;white-space:nowrap;font-size:13px;gap:10px;padding-bottom:5px}
+.home-content .home-collection .art-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.home-content .home-collection .art-card{min-width:0;box-shadow:none;background:transparent}
+.home-content .home-collection .art-image{aspect-ratio:4/5;padding:12px;border:1px solid var(--home-rule);border-radius:0;background:rgba(247,243,233,.55)}
+.home-content .home-collection .art-card .art-image img[src],.home-content .home-collection .art-card:hover .art-image img[src]{height:100%;width:100%;object-fit:contain;transform:none;border-radius:0;box-shadow:none}
+.home-content .home-collection .art-card-body{padding-top:18px;min-width:0}
+.home-content .home-collection .art-meta{flex-wrap:wrap;gap:5px;font-size:11px;line-height:1.65;min-height:20px;margin-bottom:8px}
+.home-content .home-collection .art-card h3{font:400 22px/1.4 var(--serif);margin:0 0 14px;min-height:2.8em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.home-content .home-collection .art-card-footer{margin-top:auto;padding-top:13px;border-top:1px solid var(--home-rule);gap:8px;align-items:center;flex-wrap:wrap}
+.home-content .home-collection .art-card-sub{font-size:11px;min-width:0}
+.home-content .home-collection .art-quick-add-btn{min-height:36px;white-space:nowrap}
+.home-content .home-empty{color:var(--muted);font-size:14px;margin:0;padding:28px 0}
+.home-content .home-story{padding:68px 0;background:transparent}
+.home-content .home-story .story-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:54px;align-items:center}
+.home-content .home-story-figure{margin:0;min-width:0}
+.home-content .home-story-collage{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;height:440px}
+.home-content .home-story-photo{display:block;width:100%;min-width:0;min-height:0;padding:0;border:0;background:#e6ddca;overflow:hidden;cursor:zoom-in}
+.home-content .home-story-photo--main{grid-row:1/span 2}
+.home-content .home-story-photo img,.home-content .home-story-photo .sp-image-empty{width:100%;height:100%;object-fit:cover}
+.home-content .home-story-photo--main img{object-position:52% center}
+.home-content .home-story-photo:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.home-content .home-story-credit{margin-top:14px;font:400 10px/1.8 var(--sans);color:var(--muted)}
+.home-content .home-story-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.home-content .home-story-credit a:hover{color:var(--red)}
+.home-content .home-story-sources{display:flex;gap:16px;flex-wrap:wrap;margin-top:3px}
+.home-content .home-story .story-copy{min-width:0}
+.home-content .home-story .story-copy>.eyebrow{font-size:10px;letter-spacing:.15em;margin-bottom:16px}
+.home-content .home-story .story-copy h2{font-size:clamp(34px,3.2vw,46px);line-height:1.2;letter-spacing:-.8px;margin:0 0 24px}
+.home-content .home-story .story-copy p{font-size:14px;line-height:1.95;margin:0 0 16px}
+.home-content .home-story .story-copy .btn{margin-top:14px}
+.home-content .home-workshops .section-head{padding-top:28px;border-top:1px solid var(--home-rule)}
+.home-content .home-workshops .studio-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:stretch}
+.home-content .home-studio{display:flex;flex-direction:column;min-width:0}
+.home-content .home-workshops .studio-card{display:flex;flex-direction:column;flex:1;min-width:0;border:0;background:transparent;box-shadow:none}
+.home-content .home-workshops .studio-card-image{aspect-ratio:4/3;overflow:hidden;background:#e6ddca}
+.home-content .home-workshops .studio-card-image img,.home-content .home-workshops .studio-card-image .sp-image-empty{height:100%;width:100%;aspect-ratio:auto;object-fit:cover;filter:none}
+.home-content .home-workshops .studio-card-body{display:flex;flex-direction:column;flex:1;padding:22px 0 0;border-bottom:1px solid var(--home-rule)}
+.home-content .home-workshops .studio-card-body h3{font:400 25px/1.4 var(--serif);margin:0 0 12px;overflow-wrap:anywhere}
+.home-content .home-workshops .studio-card-body>p{font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 20px;height:5.55em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.home-content .home-workshops .studio-card-body>.text-link{margin-top:auto;padding:0 0 18px;align-self:flex-start;font-size:12px}
+.home-content .home-workshops .reference-photo-credit{margin-top:12px;font-size:10px;line-height:1.8}
+.home-content .quote-banner.home-quote{display:flex;align-items:center;justify-content:space-between;gap:48px;padding-top:62px;padding-bottom:62px;margin-top:12px;margin-bottom:70px}
+.home-content .quote-banner.home-quote>div{min-width:0;max-width:700px}
+.home-content .quote-banner.home-quote h2{font-size:clamp(32px,3.2vw,43px);line-height:1.2}
+.home-content .quote-banner.home-quote .btn{flex-shrink:0;margin:0 58px 0 0;min-height:48px}
+@media(max-width:1099px){
+  .home-content .home-collection .art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
+  .home-content .home-collection .art-image{max-height:440px}
+  .home-content .home-story .story-grid{gap:32px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .home-content .home-story-collage{height:390px;gap:10px}
+  .home-content .home-workshops .studio-grid{gap:22px}
+}
+@media(max-width:900px){
+  .home-content .section{padding-top:62px;padding-bottom:62px}
+  .home-content .home-story .story-grid{grid-template-columns:1fr;gap:34px}
+  .home-content .home-story-collage{height:440px;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+  .home-content .home-story .story-copy{max-width:620px}
+  .home-content .home-workshops .studio-grid{grid-template-columns:1fr;gap:32px}
+  .home-content .home-workshops .studio-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  .home-content .home-workshops .studio-card-body{padding-top:10px}
+  .home-content .quote-banner.home-quote{display:block;padding-top:44px;padding-bottom:44px}
+  .home-content .quote-banner.home-quote .btn{margin-top:28px}
+}
+@media(max-width:600px){
+  .home-content .section{padding-top:48px;padding-bottom:48px}
+  .home-content .section-head{align-items:flex-start;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .home-content .section-head h2{font-size:30px;letter-spacing:-.5px}
+  .home-content .section-head>.text-link{font-size:12px;padding-bottom:0}
+  .home-content .home-collection .art-grid{gap:26px 14px}
+  .home-content .home-collection .art-image{padding:7px;max-height:none}
+  .home-content .home-collection .art-card-body{padding-top:12px}
+  .home-content .home-collection .art-card h3{font-size:18px;margin-bottom:12px}
+  .home-content .home-collection .art-meta{font-size:10px;min-height:3.3em}
+  .home-content .home-collection .art-card-footer{gap:8px;align-items:flex-start;flex-direction:column}
+  .home-content .home-collection .art-card-sub{font-size:10px}
+  .home-content .home-collection .art-quick-add-btn{min-height:40px;padding:6px 10px}
+  .home-content .home-story{padding:30px 0}
+  .home-content .home-story-collage{height:350px;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,2fr) minmax(0,1fr)}
+  .home-content .home-story-photo--main{grid-column:1/-1;grid-row:auto}
+  .home-content .home-story-credit{font-size:10px}
+  .home-content .home-story .story-copy h2{font-size:36px;margin-bottom:20px}
+  .home-content .home-story .story-copy p{font-size:13px}
+  .home-content .home-workshops .section-head{padding-top:24px}
+  .home-content .home-workshops .studio-card{display:flex;gap:0}
+  .home-content .home-workshops .studio-card-body{padding-top:20px}
+  .home-content .home-workshops .studio-card-body h3{font-size:25px}
+  .home-content .home-workshops .studio-card-body>p{height:auto;max-height:5.55em}
+  .home-content .quote-banner.home-quote{padding-top:38px;padding-bottom:50px;margin-bottom:46px}
+  .home-content .quote-banner.home-quote p br{display:none}
+  .home-content .quote-banner.home-quote .btn{margin-right:0;max-width:100%;white-space:normal;font-size:12px}
+}

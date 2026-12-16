@@ -18,6 +18,7 @@ import { Request, Response } from "express";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { AuthGuard } from "./guards/auth.guard";
 import { Actor } from "./interfaces/actor.interface";
+import { getClientIp } from "../../common/http/proxy-origin";
 import { AuthService, RequestMeta } from "./auth.service";
 
 const REFRESH_COOKIE_NAME = "vcraft_rt";
@@ -38,7 +39,7 @@ export class AuthController {
   private requestMeta(req: Request): RequestMeta {
     return {
       userAgent: req.headers["user-agent"] || "",
-      ip: req.ip || req.socket?.remoteAddress || "",
+      ip: getClientIp(req),
     };
   }
 

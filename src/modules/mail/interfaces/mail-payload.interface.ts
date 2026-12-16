@@ -6,6 +6,7 @@ export interface BatchEmailItem {
 }
 
 export interface BatchCompletionEmailPayload {
+  batchId: string;
   to: string;
   recipientName: string;
   quoteTitle: string;
@@ -15,6 +16,7 @@ export interface BatchCompletionEmailPayload {
   traceUrl: string;
   items: BatchEmailItem[];
   qrBuffer: Buffer;
+  qrImageUrl?: string;
 }
 
 export interface SentEmailRecord {
@@ -30,6 +32,6 @@ export interface SentEmailRecord {
     contentType: string;
   }>;
   sentAt: string;
-  mode: "smtp" | "mock";
+  mode: "smtp" | "brevo" | "mock";
   messageId?: string;
 }

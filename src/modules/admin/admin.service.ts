@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { hash } from "bcryptjs";
@@ -11,6 +12,7 @@ import { Model } from "mongoose";
 import { role } from "../../common/authorization";
 import { id, parse } from "../../common/validation";
 import { Actor } from "../auth/interfaces/actor.interface";
+import { CacheService } from "../redis/cache.service";
 import {
   accountInputSchema,
   adminArtworkInput,
@@ -35,6 +37,7 @@ export class AdminService {
     private readonly productsModel: Model<Record<string, any>>,
     @InjectModel("WorkshopProduct")
     private readonly workshopProductsModel: Model<Record<string, any>>,
+    @Optional() private readonly cache?: CacheService,
   ) {}
 
   async users(actor: Actor) {
@@ -63,13 +66,19 @@ export class AdminService {
       throw e;
     }
     try {
-      return await this.workshopsModel.create({
+      const created = await this.workshopsModel.create({
         ...data.workshop,
         ownerId: String(user._id),
         // Accounts created directly by the management board are already vetted.
         // The approval toggle remains available for later suspension/review.
         approved: true,
       });
+      await Promise.all([
+        this.cache?.bumpVersion("workshops"),
+        this.cache?.bumpVersion("catalog"),
+        this.cache?.bumpVersion("trace"),
+      ]);
+      return created;
     } catch (e) {
       await this.usersModel.deleteOne({ _id: user._id });
       throw e;
@@ -85,6 +94,11 @@ export class AdminService {
       { new: true },
     );
     if (!item) throw new NotFoundException();
+    await Promise.all([
+      this.cache?.bumpVersion("workshops"),
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
     return item;
   }
 
@@ -97,6 +111,11 @@ export class AdminService {
       { new: true },
     );
     if (!item) throw new NotFoundException("Không tìm thấy xưởng");
+    await Promise.all([
+      this.cache?.bumpVersion("workshops"),
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
     return item;
   }
 
@@ -260,6 +279,10 @@ export class AdminService {
       { $set: updates },
       { new: true },
     );
+    await Promise.all([
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
 
     return updated;
   }
@@ -286,13 +309,15 @@ export class AdminService {
   async createArtwork(actor: Actor, body: unknown) {
     role(actor, "admin");
     const data = parse(adminArtworkInput, body);
-    return this.productsModel.create({
+    const created = await this.productsModel.create({
       ...data,
       type: "general",
       approvalStatus: "approved",
       workshopId: null,
       price: null,
     });
+    await this.cache?.bumpVersion("catalog");
+    return created;
   }
 
   async editArtwork(actor: Actor, key: string, body: unknown) {
@@ -304,6 +329,10 @@ export class AdminService {
       { new: true },
     );
     if (!item) throw new NotFoundException("Không tìm thấy tác phẩm di sản");
+    await Promise.all([
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
     return item;
   }
 
@@ -316,6 +345,10 @@ export class AdminService {
       type: "general",
     });
     if (!item) throw new NotFoundException("Không tìm thấy tác phẩm di sản");
+    await Promise.all([
+      this.cache?.bumpVersion("catalog"),
+      this.cache?.bumpVersion("trace"),
+    ]);
     return { success: true };
   }
 }

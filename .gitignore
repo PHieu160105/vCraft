@@ -3,8 +3,12 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.deploy.example
 .local/
 coverage/
 *.log
 specs/
 .specify/
+.vercel/
+workers/media/.wrangler/
+venv/

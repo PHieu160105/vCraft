@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectModel } from "@nestjs/mongoose";
@@ -12,6 +13,7 @@ import QRCode from "qrcode";
 import { role } from "../../common/authorization";
 import { id, parse } from "../../common/validation";
 import { Actor } from "../auth/interfaces/actor.interface";
+import { CacheService } from "../redis/cache.service";
 import {
   editInputSchema,
   eventInputSchema,
@@ -34,28 +36,33 @@ export class BatchesService {
     @InjectModel("MediaAsset")
     private readonly assetsModel: Model<Record<string, any>>,
     private readonly config: ConfigService,
+    @Optional() private readonly cache?: CacheService,
   ) {}
   async trace(key: string) {
-    const batch = await this.batchesModel
-      .findOne({ _id: parse(id, key), published: true })
-      .lean();
-    if (!batch) throw new NotFoundException("Lô tranh chưa công khai");
-    if (batch.quoteId && !(await this.isLinked(batch)))
-      throw new NotFoundException("Lô tranh chưa hoàn thành");
-    const workshop = await this.workshopsModel
-      .findOne({ _id: batch.workshopId, approved: true })
-      .lean();
-    const product = await this.productsModel
-      .findOne({ _id: batch.productId, ...(batch.quoteId ? {} : { published: true }) })
-      .lean();
-    if (!workshop || (!product && !batch.productName))
-      throw new NotFoundException("Lô tranh chưa công khai");
-    return { ...batch,
-      workshop: { ...workshop, name: batch.workshopName || workshop.name,
-        story: batch.workshopStory || workshop.story },
-      product: { ...product, _id: batch.productId, name: batch.productName || product?.name,
-        images: batch.coverImages?.length ? batch.coverImages : product?.images },
-      traceUrl: this.url(key) };
+    const validId = parse(id, key);
+    const load = async () => {
+      const batch = await this.batchesModel
+        .findOne({ _id: validId, published: true })
+        .lean();
+      if (!batch) throw new NotFoundException("Lô tranh chưa công khai");
+      if (batch.quoteId && !(await this.isLinked(batch)))
+        throw new NotFoundException("Lô tranh chưa hoàn thành");
+      const workshop = await this.workshopsModel
+        .findOne({ _id: batch.workshopId, approved: true })
+        .lean();
+      const product = await this.productsModel
+        .findOne({ _id: batch.productId, ...(batch.quoteId ? {} : { published: true }) })
+        .lean();
+      if (!workshop || (!product && !batch.productName))
+        throw new NotFoundException("Lô tranh chưa công khai");
+      return { ...batch,
+        workshop: { ...workshop, name: batch.workshopName || workshop.name,
+          story: batch.workshopStory || workshop.story },
+        product: { ...product, _id: batch.productId, name: batch.productName || product?.name,
+          images: batch.coverImages?.length ? batch.coverImages : product?.images },
+        traceUrl: this.url(validId) };
+    };
+    return this.cache ? this.cache.getVersioned("trace", `batch:${validId}`, 600, load) : load();
   }
   async qr(key: string) {
     await this.trace(key);
@@ -139,6 +146,10 @@ export class BatchesService {
       { new: true },
     );
     if (!item) throw new NotFoundException();
+    await Promise.all([
+      this.cache?.bumpVersion("trace"),
+      this.cache?.bumpVersion("catalog"),
+    ]);
     return item;
   }
   async event(actor: Actor, key: string, body: unknown) {
@@ -161,6 +172,10 @@ export class BatchesService {
       { new: true },
     );
     if (!item) throw new NotFoundException();
+    await Promise.all([
+      this.cache?.bumpVersion("trace"),
+      this.cache?.bumpVersion("catalog"),
+    ]);
     return item;
   }
   private async studio(ownerId: string) {
@@ -198,7 +213,10 @@ export class BatchesService {
   }
 
   async discardUnlinked(batch: any) {
-    if (!(await this.isLinked(batch))) await this.batchesModel.deleteOne({ _id: batch._id });
+    if (!(await this.isLinked(batch))) {
+      await this.batchesModel.deleteOne({ _id: batch._id });
+      await this.cache?.bumpVersion("trace");
+    }
   }
 
   private async isLinked(batch: any) {
