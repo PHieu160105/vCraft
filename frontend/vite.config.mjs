@@ -14,9 +14,15 @@ function webPublicAssets() {
     name: 'vcraft-web-public-assets',
     apply: 'build',
     generateBundle() {
-      for (const name of readdirSync(join(root, 'public/fonts'))) {
-        this.emitFile({ type: 'asset', fileName: 'fonts/' + name,
-          source: readFileSync(join(root, 'public/fonts', name)) });
+      for (const directory of ['fonts', 'catalog-white']) {
+        for (const entry of readdirSync(join(root, 'public', directory), { withFileTypes: true })) {
+          if (!entry.isFile()) continue;
+          this.emitFile({
+            type: 'asset',
+            fileName: directory + '/' + entry.name,
+            source: readFileSync(join(root, 'public', directory, entry.name)),
+          });
+        }
       }
       this.emitFile({ type: 'asset', fileName: 'films/xem-thu.html',
         source: readFileSync(join(root, 'public/films/xem-thu.html')) });
