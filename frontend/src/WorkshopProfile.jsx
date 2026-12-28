@@ -7,6 +7,7 @@ import { googleDirectionsUrl, hasCoordinates } from './maps/map-settings.mjs';
 import { StudioLotus, StudioRosette, WorkshopImage, WorkshopLightbox } from './workshops/profile-media';
 import { WorkshopStoryBook } from './workshops/WorkshopStoryBook';
 import './workshop-profile.css';
+import { WorkshopReviews } from './workshops/WorkshopReviews';
 
 export function WorkshopProfile() {
   const { id } = useParams();
@@ -65,7 +66,7 @@ function StudioProfile({ studio: s, products, page, onPageChange }) {
             <p className="sp-intro">Nơi những câu chuyện được kể bằng bàn tay,<br className="sp-wide-only" /> và nét mộc được gửi vào từng bản tranh.</p>
             <div className="sp-hero-address"><MapPin size={18} /><span>{s.address || 'Xưởng đang cập nhật địa chỉ'}</span></div>
             <div className="sp-hero-actions"><button type="button" className="sp-button sp-button-cream" onClick={() => scrollTo('sp-story')}><BookOpen size={17} /> Câu chuyện của xưởng</button>
-              <button type="button" className="sp-button sp-button-line" onClick={() => scrollTo('sp-gallery')}><Camera size={17} /> Xem ảnh xưởng{photos.length > 0 && <span>{photos.length}</span>}</button></div>
+              <button type="button" className="sp-button sp-button-line" onClick={() => scrollTo('sp-gallery')}><Camera size={17} /> Xem ảnh xưởng{photos.length > 0 && <span>{photos.length}</span>}</button><button type="button" className="sp-button sp-button-line" onClick={() => scrollTo('sp-reviews')}>Xem đánh giá</button></div>
             <div className="sp-categories">{(s.categories || []).map(category => <span key={category}>{category}</span>)}</div>
           </div>
           <div className={'sp-visual' + (!photos.length ? ' is-empty' : '')}>
@@ -122,6 +123,7 @@ function StudioProfile({ studio: s, products, page, onPageChange }) {
       <div className="sp-visit-details"><div><MapPin size={19} /><p><span>ĐỊA CHỈ XƯỞNG</span>{s.address}</p></div><div><Clock size={19} /><p><span>GIỜ GHÉ THĂM</span>{s.visitingHours}<small>{s.openForVisits ? 'Đang đón khách tham quan' : 'Vui lòng hẹn trước'}</small></p></div>
         <div className="sp-visit-actions"><Link className="sp-button sp-button-cream" to="/ban-do"><MapPin size={17} /> Xem bản đồ làng nghề</Link>{hasCoordinates(s) && <a className="sp-text-link" href={googleDirectionsUrl(s)} target="_blank" rel="noopener noreferrer"><Navigation size={16} /> Chỉ đường đến xưởng</a>}</div></div></div>
     </section>
+    <WorkshopReviews workshopId={s._id} />
     <div className="sp-colophon sp-shell"><Sparkles size={16} /><span>Mỗi không gian, một câu chuyện. Mỗi nét in, một dấu tay.</span></div>
     {lightbox && <WorkshopLightbox photos={lightbox.photos} initialIndex={lightbox.index} title={lightbox.title} captions={lightbox.captions} onClose={() => setLightbox(null)} />}
   </article>;

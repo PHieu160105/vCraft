@@ -17,10 +17,15 @@ import { AuthGuard } from "../auth/guards/auth.guard";
 import { Actor } from "../auth/interfaces/actor.interface";
 import { CatalogService } from "./catalog.service";
 
+import { WorkshopReviewsService } from "./workshop-reviews.service";
+
 @ApiTags("catalog")
 @Controller()
 export class CatalogController {
-  constructor(private readonly service: CatalogService) {}
+  constructor(
+    private readonly service: CatalogService,
+    private readonly reviews: WorkshopReviewsService,
+  ) {}
 
   @Get("workshops")
   workshops() {
@@ -33,6 +38,22 @@ export class CatalogController {
     key: string,
   ) {
     return this.service.workshop(key);
+  }
+
+  @Get("workshops/:id/reviews")
+  workshopReviews(@Param("id") key: string, @Query("page") page: unknown) {
+    return this.reviews.list(key, page);
+  }
+
+  @Post("workshops/:id/reviews")
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles("buyer")
+  createWorkshopReview(
+    @Param("id") key: string,
+    @CurrentUser() actor: Actor,
+    @Body() body: unknown,
+  ) {
+    return this.reviews.create(key, actor, body);
   }
 
   @Get("products")

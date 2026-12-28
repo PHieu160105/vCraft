@@ -3652,64 +3652,43 @@ body:not(:has(.hero)) .auth-layout{background:transparent}
 @media(max-width:540px){.hero-visual .art-frame.portrait{max-width:78%;margin-right:auto}}
 
 
-/* Collection cards use one consistent portrait frame; landscape art fits inside it. */
-.art-image{aspect-ratio:3 / 4}
-.art-image img,.art-image.portrait img{object-fit:contain;transform:scale(1.015)}
-.art-card:hover .art-image img,.art-card:hover .art-image.portrait img{transform:scale(1.025)}
-/* Crop photographed catalog scans to the artwork area. The source photos use a warm studio backdrop around the paper; scaling the image inside its clipped frame removes that backdrop while keeping the printed artwork centered. */
-.art-image img[src*="tranh-"]{object-fit:contain;transform:scale(1.28);transform-origin:center}
-.art-card:hover .art-image img[src*="tranh-"]{transform:scale(1.32)}
-.detail-image img[src*="tranh-"]{object-fit:contain;transform:scale(1.22);transform-origin:center}
-.thumbnails img[src*="tranh-"]{object-fit:cover;transform:scale(1.18)}
-.listing-visual img[src*="tranh-"]{object-fit:cover;transform:scale(1.3);transform-origin:center}
+/* Display the full artwork on white, including portrait and landscape prints. */
+.art-image,
+.art-image.portrait {
+  aspect-ratio: 3 / 4;
+  background: #fff;
+}
 
-/* Khung gỗ thủ công cho khu vực trưng bày từng sản phẩm */
-.detail-image{
-  position:relative;
-  padding:32px;
-  overflow:hidden;
-  background:
-    repeating-linear-gradient(8deg,rgba(255,220,158,.12) 0 2px,transparent 2px 8px),
-    linear-gradient(135deg,#6d4328 0%,#9b6840 22%,#75482b 48%,#ad7748 74%,#633a24 100%);
-  border:12px solid #5a321e;
-  box-shadow:
-    inset 0 0 0 2px #c49258,
-    inset 0 0 0 7px #3e2316,
-    inset 0 0 0 10px #b37b48,
-    0 16px 28px rgba(61,38,21,.24);
+.detail-image,
+.detail-image.portrait {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  padding: clamp(14px, 3vw, 32px);
 }
-.detail-image::before{
-  content:"";
-  position:absolute;
-  inset:14px;
-  border:1px solid rgba(235,197,135,.72);
-  box-shadow:inset 0 0 0 2px rgba(49,27,16,.42);
-  pointer-events:none;
+
+.detail-image.portrait {
+  width: min(100%, 470px);
+  margin-inline: auto;
 }
-.detail-image img{
-  position:relative;
-  z-index:1;
-  background:#f7f3e9;
-  border:6px solid #ead9b2;
-  box-shadow:0 7px 16px rgba(35,20,12,.28);
+
+body:has(.hero) .art-image,
+.workshop-listing-card .listing-visual,
+.thumbnails button {
+  background: #fff;
 }
-.detail-image.portrait{
-  width:min(100%,470px);
-  aspect-ratio:4 / 5;
-  min-height:0;
-  margin:0 auto;
-  padding:28px;
+
+.art-image img,
+.art-image.portrait img,
+.art-card:hover .art-image img,
+.art-card:hover .art-image.portrait img,
+.detail-image img,
+.detail-image.portrait img,
+.workshop-listing-card .listing-visual img,
+.thumbnails img {
+  object-fit: contain;
+  transform: none;
 }
-.detail-image.portrait img{
-  width:100%;
-  height:100%;
-  max-height:none;
-  object-fit:contain;
-}
-.detail-image.portrait img[src*="tranh-"]{transform:scale(1.1)}
-@media(max-width:800px){.detail-image{padding:22px;border-width:9px}.detail-image::before{inset:11px}.detail-image img{border-width:4px}}
-/* Keep the same crop when a detail page shows alternate source photos. */
-.thumbnails button{overflow:hidden}
 
 /* Global header typography scale (consistent across all pages) */
 .announcement{font-size:12.5px;letter-spacing:1.3px}

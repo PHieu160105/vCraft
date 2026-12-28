@@ -1,3 +1,4 @@
+import {catalogArtworkImage} from './lib/catalog-artwork-image';
 ﻿import React,{createContext,useContext,useState,useEffect} from 'react';
 import { createPortal, useManagement } from './management/presentation';
 import {Link,useNavigate} from 'react-router-dom';
@@ -293,7 +294,7 @@ export function ArtworkCard({p}){
   return (
     <Link className="art-card" to={'/tranh/'+p._id}>
       <div className={'art-image'+(isPortrait?' portrait':'')}>
-        <img loading="lazy" decoding="async" src={p.images?.[0]||'/art/in-tranh.jpg'} alt={p.name}/>
+        <img loading="lazy" decoding="async" src={catalogArtworkImage(p.images?.[0])||'/art/in-tranh.jpg'} alt={p.name}/>
         <span className="art-arrow"><ArrowUpRight size={18}/></span>
       </div>
       <div className="art-card-body">

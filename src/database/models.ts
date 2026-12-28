@@ -39,10 +39,12 @@ import {
   CartSchema,
 } from "../modules/cart/schemas/cart.schema";
 import { NotificationReadModelName, NotificationReadSchema } from "../modules/notifications/schemas/notification-read.schema";
+import { WorkshopReviewModelName, WorkshopReviewSchema } from "../modules/catalog/schemas/workshop-review.schema";
 export const databaseModels = [
   { name: AccountModelName, schema: AccountSchema },
   { name: RefreshSessionModelName, schema: RefreshSessionSchema },
   { name: StudioModelName, schema: StudioSchema },
+  { name: WorkshopReviewModelName, schema: WorkshopReviewSchema },
   { name: ArtworkModelName, schema: ArtworkSchema },
   { name: WorkshopProductModelName, schema: WorkshopProductSchema },
   { name: BatchModelName, schema: BatchSchema },

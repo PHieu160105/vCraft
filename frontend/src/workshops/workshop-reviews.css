@@ -1,0 +1,68 @@
+#sp-reviews {
+  padding-block: clamp(32px, 6vw, 72px);
+  scroll-margin-top: 90px;
+}
+
+.workshop-review-summary,
+.workshop-review-meta,
+.workshop-review-stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workshop-review-summary svg,
+.workshop-review-stars {
+  color: #946114;
+}
+
+.workshop-review-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.workshop-review-list li,
+.workshop-review-form {
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.workshop-review-meta {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.workshop-review-meta time {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+.workshop-review-list p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+}
+
+.workshop-review-form {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+.workshop-review-form h3 {
+  margin: 0;
+}
+
+.workshop-review-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.workshop-review-form button {
+  justify-self: start;
+}
