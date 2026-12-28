@@ -4089,3 +4089,54 @@ body:has(.hero) .credits{font-size:13.5px}
     text-align:left;
   }
 }
+
+
+/* Snap the document only while the public homepage is mounted. */
+html:has(.home-scroll) {
+  scroll-snap-type: y proximity;
+}
+
+.home-scroll > .home-screen,
+main:has(> .home-scroll) + footer {
+  scroll-snap-align: start;
+}
+
+.home-scroll > .home-screen {
+  min-height: 100svh;
+  align-content: center;
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) and (min-height: 680px) {
+  html:has(.home-scroll) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .home-scroll > .home-screen {
+    scroll-snap-stop: always;
+  }
+
+  .home-scroll > .home-intro {
+    min-height: 0;
+  }
+
+  .home-scroll .hero {
+    min-height: max(0px, calc(100svh - 155px));
+  }
+}
+
+/* Keep the navigation visible at the first snap position on every screen. */
+.home-scroll > .home-intro {
+  scroll-snap-align: none;
+}
+
+header:has(+ main > .home-scroll) {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+@media (max-width: 899px), (max-height: 679px) {
+  .home-scroll > .home-screen {
+    min-height: auto;
+  }
+}
